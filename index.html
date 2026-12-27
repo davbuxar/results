@@ -29,37 +29,45 @@ td input{width:90px;text-align:center}.ab{min-height:40px;margin:0 0 0 4px;paddi
 .head{display:flex;align-items:center;gap:10px;border-bottom:3px double var(--ink);color:var(--ink);text-align:center;margin-bottom:4px}.head img{width:58px;height:58px;object-fit:contain}.head div{flex:1;font-weight:600}.head b{display:block;font:700 19pt Georgia,serif}
 #report th,#report td{border:1px solid #555;padding:0 2px;line-height:1.15;height:var(--row)}#report th{background:#dbe4f5}#report .data tbody tr:nth-child(even){background:#f3f5fa}#report .data td.n{white-space:nowrap}#report td.fail{background:#fecaca;font-weight:700;text-decoration:underline}
 .sign{display:flex;justify-content:space-between;margin-top:28px}
+.att th,.att td{font-size:10pt}
+.cards{display:grid;gap:1mm}.card{border:1.5px solid var(--ink);padding:1.5mm;display:flex;flex-direction:column;overflow:hidden;line-height:1.2}.card .head img{width:3em;height:3em}.card .head b{font-size:1.25em}
+.info{display:flex;gap:2mm}.info>div:first-child{flex:1}.photo{width:7.5em;height:9.5em;border:1px solid #000}.photo img{width:100%;height:100%;object-fit:cover}
+#report .card th,#report .card td{font-size:.9em;height:1.3em}.card .sign{margin-top:auto;padding-top:2.2em;font-size:.9em}
 @media print{header,main>section,#box,#splash{display:none!important}main{max-width:none;margin:0;padding:0}body{background:#fff}.scroll{overflow:visible}.page{margin:0}.page+.page{break-before:page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style id="page"></style></head><body>
 <div id="splash"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"><h2>DAV Public School, Buxar</h2><p>Marks Register</p></div>
 <header><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt=""><h1>DAV Public School, Buxar</h1><select id="theme" aria-label="Color theme"><option value="">Blue</option><option value="green">Green</option><option value="maroon">Maroon</option><option value="purple">Purple</option><option value="dark">Dark</option></select><button id="help" aria-label="Help">?</button><button id="out" class="red" hidden>Logout</button></header>
 <main>
-<section id="welcome"><h2>Welcome</h2><p>Enter marks and print tabulation charts. Tap a step to read it.</p><details open><summary>1. Log in</summary><p>Tap Get started, choose class and section, session, enter your PIN and tap Log in.</p></details><details><summary>2. Set up a subject</summary><p>Choose exam and subject. Enter full marks, pass marks (above 32%), type and teacher. Major marks count in the total; Minor and Grade do not. Grade also shows an 8-point grade. Classes XI and XII can add Practical or IA.</p></details><details><summary>3. Enter marks</summary><p>Type the marks. After 2 digits the cursor moves on; for a single digit press Enter or Next. Tap AB for absent. If full marks are 100, press Enter after 10.</p></details><details><summary>4. Save or submit</summary><p>Save data keeps your work and lets you edit later. Refresh reloads saved marks. Clear empties the screen. Final submit locks the data for ever.</p></details><details><summary>5. Reports without login</summary><p>On the login screen choose class, session and exam, then tap View report.</p></details><details><summary>6. Print on one sheet</summary><p>Tap Print, choose A4, scale 100% and two-sided printing.</p></details><button id="start">Get started</button></section>
-<section id="login" hidden><div class="grid"><label>Class and section<select id="cls"></select></label><label>Session<select id="ses"></select></label><label>PIN<input id="pin" type="password" inputmode="numeric"></label></div><button id="go">Log in</button><h3>Reports (no login needed)</h3><label>Exam<select id="rexam"></select></label><button id="pub">View report</button></section>
+<section id="welcome"><h2>Welcome</h2><p>Enter marks and print tabulation charts. Tap a step to read it.</p><details open><summary>1. Log in</summary><p>Tap Get started, choose class and section, session, enter your PIN and tap Log in.</p></details><details><summary>2. Set up a subject</summary><p>Choose exam and subject. Enter full marks, pass marks (above 32%), type and teacher. Major marks count in the total; Minor and Grade do not. Grade also shows an 8-point grade. Classes XI and XII can add Practical or IA.</p></details><details><summary>3. Enter marks</summary><p>Type the marks. After 2 digits the cursor moves on; for a single digit press Enter or Next. Tap AB for absent. If full marks are 100, press Enter after 10.</p></details><details><summary>4. Save or submit</summary><p>Save data keeps your work and lets you edit later. Refresh reloads saved marks. Clear empties the screen. Final submit locks the data for ever.</p></details><details><summary>5. Reports without login</summary><p>On the login screen choose class, session and exam, then tap View report.</p></details><details><summary>6. Print on one sheet</summary><p>Tap Print, choose A4, scale 100% and two-sided printing.</p></details><details><summary>7. Attendance sheets and admit cards</summary><p>Under Reports, choose the report and exam, then add each subject with its date. Admit cards need the class PIN. Add photos from a Drive folder or upload them; name each photo with the admission number.</p></details><button id="start">Get started</button></section>
+<section id="login" hidden><div class="grid"><label>Class and section<select id="cls"></select></label><label>Session<select id="ses"></select></label><label>PIN<input id="pin" type="password" inputmode="numeric"></label></div><button id="go">Log in</button></section>
+<section id="reports" hidden><h3>Reports</h3><div class="grid"><label>Report<select id="rtype"><option value="tab">Tabulation chart</option><option value="att">Attendance sheet</option><option value="adm">Admit cards (PIN needed)</option></select></label><label>Exam<select id="rexam"></select></label></div>
+<div id="dates" hidden><div id="subs"></div><button id="add">Add subject</button></div>
+<div id="admit" hidden class="grid"><label>Cards per page<select id="per"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label><label>Only these admission numbers (optional)<input id="only" placeholder="101, 102"></label><label>Google Drive photo folder link<input id="folder"></label><label>Or upload photos (file name = admission number)<input id="files" type="file" accept="image/*" multiple></label></div>
+<button id="pub">View report</button></section>
 <section id="pick" hidden><div class="grid"><label>Exam<select id="exam"></select></label><label>Subject<select id="sub"></select></label></div>
 <div class="grid" id="setup" hidden><label>Full marks<input id="full" type="number" min="1" max="100"></label><label>Pass marks (above 32%)<input id="pass" type="number"></label><label>Subject type<select id="type"><option>Major</option><option>Minor</option><option>Grade</option></select></label><label class="sr">Practical or IA<select id="extra"><option value="">None</option><option value="PR">Practical</option><option value="IA">IA</option></select></label><label class="sr">Practical / IA full marks<input id="efull" type="number"></label><label>Subject teacher<select id="teacher"></select></label></div>
 <p id="note"></p><button id="open">Open data entry</button><button id="rep">View report</button></section>
-<section id="entry" hidden><h3 id="title"></h3><div class="scroll"><table id="sheet"></table></div><div id="actions"><button id="refresh">Refresh</button><button id="clear">Clear</button><button id="save">Save data</button><button id="final" class="red">Final submit</button><button id="back">Back</button></div></section>
-<section id="bar" hidden><button id="print">Print or save PDF</button><button id="close">Back</button><p id="tip"></p></section>
+<section id="entry" hidden><h3 id="title"></h3><input id="find" type="search" placeholder="Search name, roll or admission number"><p id="count"></p><div class="scroll"><table id="sheet"></table></div><div id="actions"><button id="refresh">Refresh</button><button id="clear">Clear</button><button id="save">Save data</button><button id="final" class="red">Final submit</button><button id="back">Back</button></div></section>
+<section id="bar" hidden><button id="print">Print or save PDF</button><button id="csv">Download for Excel</button><button id="close">Back</button><p id="tip"></p></section>
 <div id="report" class="scroll" hidden></div>
 </main>
 <div id="box" hidden><div role="alertdialog"><b id="ico"></b><p id="msg"></p><button id="yes">OK</button><button id="no" class="red">Cancel</button></div></div>
 <script>
-const API='https://script.google.com/macros/s/AKfycbxFy0mkOczYIJ4WRi6h9aBKbzTynjQdRxjeXcSHm20JOgQhxVxm31tyCf2EhMwx5RpdAg/exec';
+const API='https://script.google.com/macros/s/AKfycbzB9xhKGdNqY2MNgma-Pr7JjimwGnIdTL1NSE3JHSbPXVVzfW0yUdWRfbrQVPPnW9p_OQ/exec';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let auth,meta,data,dirty=false;
 function say(text,kind='ok',ask=false){return new Promise(res=>{$('box').className=kind;$('ico').textContent={ok:'✅',err:'⛔',warn:'⚠️',wait:'⏳'}[kind];$('msg').textContent=text;$('yes').hidden=kind=='wait';$('no').hidden=!ask;$('box').hidden=false;if(kind!='wait')$('yes').focus();$('yes').onclick=()=>{$('box').hidden=true;res(true)};$('no').onclick=()=>{$('box').hidden=true;res(false)}})}
 async function api(action,body={}){say('Please wait…','wait');try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action,...auth,...body})})).json();if(r.error)throw Error(r.error);$('box').hidden=true;return r}catch(e){await say(e.message,'err');throw e}}
 const opts=(id,a,first='Select')=>$(id).innerHTML=`<option value="">${first}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');
-const show=(...ids)=>['welcome','login','pick','entry','bar','report'].forEach(i=>$(i).hidden=!ids.includes(i));
+const show=(...ids)=>['welcome','reports','login','pick','entry','bar','report'].forEach(i=>$(i).hidden=!ids.includes(i));
 const senior=()=>['XI','XII'].includes(auth.Class);
-api('init').then(r=>{opts('cls',r.classes);opts('ses',r.sessions);opts('rexam',r.exams)});
-let home='login';
+api('init').then(r=>{opts('cls',r.classes);opts('ses',r.sessions);opts('rexam',r.exams);SUBS=r.subjects});
+let home=['login','reports'],SUBS={},CLS='';
 const theme=t=>{document.documentElement.dataset.theme=t;$('theme').value=t};
 try{theme(localStorage.theme||'')}catch(e){}
 $('theme').onchange=()=>{theme($('theme').value);try{localStorage.theme=$('theme').value}catch(e){}};
-$('start').onclick=()=>show(...back);let back=['login'];
-$('help').onclick=()=>{const v=['login','pick','entry','bar','report'].filter(i=>!$(i).hidden);if(v.length)back=v;show('welcome')};
+$('start').onclick=()=>show(...back);let back=['login','reports'];
+$('help').onclick=()=>{const v=['reports','login','pick','entry','bar','report'].filter(i=>!$(i).hidden);if(v.length)back=v;show('welcome')};
 $('go').onclick=async()=>{const[Class,Section]=$('cls').value.split(' - ');auth={Class,Section,Session:$('ses').value,PIN:$('pin').value};if(!Class||!auth.Session||!auth.PIN)return say('Choose class, session and enter the PIN.','warn');meta=await api('login');opts('exam',meta.exams);opts('sub',meta.subjects);opts('teacher',meta.teachers);document.querySelectorAll('.sr').forEach(e=>e.hidden=!senior());$('pin').value='';back=['pick'];$('out').hidden=false;show('pick')};
 $('out').onclick=async()=>{if(!dirty||await say('Unsaved marks will be lost. Log out?','warn',true))location.reload()};
 onbeforeunload=e=>{if(dirty)e.preventDefault()};
@@ -83,8 +91,36 @@ $('clear').onclick=async()=>{if(await say('Clear all marks on screen? The sheet 
 $('back').onclick=async()=>{if(dirty&&!await say('Leave without saving?','warn',true))return;dirty=false;data=null;$('sub').value='';$('setup').hidden=true;$('note').textContent='';show('pick')};
 const grade=p=>{p=Math.round(p);return p>=91?'A1':p>=81?'A2':p>=71?'B1':p>=61?'B2':p>=51?'C1':p>=41?'C2':p>=33?'D':'E'};
 async function view(c,Exam,from){const r=await api('report',{...c,Exam});if(!r.setups.length)return say('No saved data for this exam.','warn');home=from;show('bar','report');report(Exam,r,c)}
-$('rep').onclick=()=>$('exam').value?view(auth,$('exam').value,'pick'):say('Choose an exam first.','warn');
-$('pub').onclick=()=>{const[Class,Section]=$('cls').value.split(' - '),Session=$('ses').value,Exam=$('rexam').value;if(!Class||!Session||!Exam)return say('Choose class, session and exam.','warn');view({Class,Section,Session},Exam,'login')};
+const logged=()=>!$('out').hidden;
+const who=()=>{if(logged())return auth;const[Class,Section]=$('cls').value.split(' - ');return{Class,Section,Session:$('ses').value,PIN:$('pin').value}};
+function addSub(){const d=document.createElement('div');d.className='grid';d.innerHTML=`<label>Subject<select>${'<option value="">Select</option>'+(SUBS[CLS]||[]).map(s=>`<option>${esc(s)}</option>`).join('')}</select></label><label>Exam date<input type="date"></label>`;$('subs').append(d)}
+function panel(){const t=$('rtype').value,c=who().Class||'';$('dates').hidden=t=='tab';$('admit').hidden=t!='adm';if(c!=CLS){CLS=c;$('subs').innerHTML='';addSub()}}
+$('rtype').onchange=$('cls').onchange=panel;$('add').onclick=addSub;
+$('rep').onclick=()=>{$('rexam').value=$('exam').value;panel();show('pick','reports')};
+$('pub').onclick=async()=>{const c=who(),t=$('rtype').value,Exam=$('rexam').value,from=logged()?['pick','reports']:['login','reports'];if(!c.Class||!c.Session||!Exam)return say('Choose class, session and exam.','warn');if(t=='tab')return view(c,Exam,from);
+const list=[...$('subs').children].map(d=>({s:d.querySelector('select').value,d:d.querySelector('input').value})).filter(x=>x.s||x.d);
+if(!list.length||list.some(x=>!x.s||!x.d))return say('Give both subject name and exam date in every row.','warn');list.sort((a,b)=>a.d.localeCompare(b.d));
+if(t=='adm'&&!c.PIN)return say('Enter the class PIN above to make admit cards.','warn');
+const r=await api(t=='adm'?'admit':'list',{...c,folder:t=='adm'?$('folder').value.trim():''});
+const only=t=='adm'?$('only').value.split(/[\s,]+/).filter(Boolean):[];if(only.length)r.students=r.students.filter(p=>only.includes(p.AdmNo));
+if(!r.students.length)return say('No students found.','warn');home=from;show('bar','report');(t=='att'?attend:cards)(r,c,Exam,list)};
+const day=(d,o)=>new Date(d+'T00:00').toLocaleDateString('en-GB',o);
+const logo=()=>`<img src="${$('splash').querySelector('img').src}" alt="">`;
+function setup(w,land,tip){$('report').style.setProperty('--w',w+'mm');$('page').textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:7mm}`;$('tip').textContent=tip;$('csv').hidden=false}
+function attend(r,c,Exam,list){setup(281,true,'Print on A4 landscape, scale 100%.');const S=r.students,n=S.length,pages=n>22?2:1,k=Math.ceil(n/pages),row=Math.min(9,125/k);
+$('report').innerHTML=Array.from({length:pages},(_,i)=>`<div class="page att" style="--row:${row}mm"><div class="head">${logo()}<div><b>DAV PUBLIC SCHOOL, LALGANJ, BUXAR</b>${esc(Exam)}, ${esc(c.Session)} Attendance Sheet</div></div><p><b>Class / Sec: ${esc(c.Class)} - ${esc(c.Section)}</b>, Total candidates: ${n}, Page ${i+1} of ${pages}</p><table class="data"><thead><tr><th>S/N<th>Adm<th>Roll<th>Student name`+list.map(x=>`<th>${esc(x.s)}<br><small>${day(x.d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</small>`).join('')+'</thead><tbody>'+S.slice(i*k,(i+1)*k).map((p,j)=>`<tr><td>${i*k+j+1}<td>${esc(p.AdmNo)}<td>${esc(p.RollNo)}<td class="n">${esc(p.Name)}`+'<td>'.repeat(list.length)).join('')+(i==pages-1?['Total present','Total absent','Invigilator signature'].map(t=>`<tr><th colspan="4">${t}`+'<td>'.repeat(list.length)).join(''):'')+'</tbody></table>'+(i==pages-1?'<div class="sign"><b>I/C Examination</b><b>Principal</b></div>':'')+'</div>').join('')}
+function cards(r,c,Exam,list){const per=+$('per').value,land=per==4,cols=per==2?1:2;
+const W=land?281:194,H=land?194:281,rows=per/cols,pt={2:12,4:10,6:8.5,8:7}[per];setup(W,land,`Print on A4 ${land?'landscape':'portrait'}, scale 100%.`);$('csv').hidden=true;
+const local={};[...$('files').files].forEach(f=>local[f.name.replace(/\.[^.]+$/,'').trim()]=URL.createObjectURL(f));
+const card=p=>{const src=local[p.AdmNo]||r.photos[p.AdmNo],pairs=[];for(let i=0;i<list.length;i+=2)pairs.push([list[i],list[i+1]]);
+return`<div class="card"><div class="head">${logo()}<div><b>DAV PUBLIC SCHOOLS, BIHAR ZONE</b>Admit Card: ${esc(Exam)} (${esc(c.Session)})</div></div><div class="info"><div>`+[['Candidate',p.Name],['Admission No.',p.AdmNo],['Roll No.',p.RollNo],['Class & Sec.',c.Class+' - '+c.Section],['Date of birth',p.DOB],["Mother's name",p.Mother],["Father / Guardian",p.Father],['School','DAV Public School, Lalganj, Buxar']].map(([a,v])=>`<div>${a}: <b>${esc(v)}</b></div>`).join('')+`</div><div class="photo">${src?`<img src="${src}" alt="">`:''}</div></div><table><tr><th>Subject<th>Date<th>Subject<th>Date`+pairs.map(q=>'<tr>'+q.map(x=>x?`<td>${esc(x.s)}<td>${day(x.d,{day:'numeric',month:'short',weekday:'short'})}`:'<td><td>').join('')).join('')+`</table><div class="sign"><span>Candidate</span><span>Parent / Guardian</span><span>Principal / CS</span></div></div>`};
+let out='';for(let i=0;i<r.students.length;i+=per)out+=`<div class="page cards" style="grid-template:repeat(${rows},${(H-4)/rows}mm)/repeat(${cols},1fr);font-size:${pt}pt">${r.students.slice(i,i+per).map(card).join('')}</div>`;
+$('report').innerHTML=out;if([...document.querySelectorAll('.card')].some(e=>e.scrollHeight>e.clientHeight+2))$('tip').textContent+=' Some cards are too full. Choose fewer cards per page.'}
+$('csv').onclick=()=>{const text=[...$('report').querySelectorAll('tr')].map(tr=>[...tr.cells].map(td=>{let v=td.innerText.replace(/\s+/g,' ');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv'}));a.download='report.csv';a.click()};
+const tally=()=>{const b=boxes();$('count').textContent=`Filled ${b.filter(x=>x.value).length} of ${b.length}`};
+$('sheet').addEventListener('input',tally);$('sheet').addEventListener('click',tally);
+new MutationObserver(()=>{$('find').value='';tally()}).observe($('sheet'),{childList:true});
+$('find').oninput=()=>{const q=$('find').value.toLowerCase();[...$('sheet').querySelectorAll('tr')].slice(1).forEach(t=>t.hidden=!t.textContent.toLowerCase().includes(q))};
 function report(Exam,r,c){const sr=['XI','XII'].includes(c.Class),S=r.setups.sort((a,b)=>(a.Type!='Major')-(b.Type!='Major'));
 const isEl=s=>sr&&/physical|info|paint/i.test(s.Subject),el=S.filter(isEl),G=S.filter(s=>!isEl(s)).map(s=>[s]);if(el.length)G.push(el);
 const E=g=>isEl(g[0]),ex=g=>g.some(s=>s.Extra),gr=g=>g.some(s=>s.Type=='Grade'),width=g=>(E(g)?1:0)+(ex(g)?3:1)+(gr(g)?1:0);
@@ -99,7 +135,7 @@ const head=`<div class="head"><img src="${$('splash').querySelector('img').src}"
 const thead=`<thead><tr><th rowspan="2">Adm<th rowspan="2">Roll<th rowspan="2">Student's name`+G.map(g=>`<th colspan="${width(g)}">${E(g)?'Elective':esc(g[0].Subject)}`).join('')+`<th rowspan="2">Total<th rowspan="2">%${sr?'<th rowspan="2">Rank':''}<th rowspan="2">Remark<tr>`+G.map(g=>(E(g)?'<th>Sub':'')+(ex(g)?`<th>TH<th>${g.find(s=>s.Extra).Extra}<th>Tot`:`<th>${E(g)?'Marks':g[0].Full}`)+(gr(g)?'<th>GR':'')).join('')+'</thead>';
 const line=x=>`<tr><td>${esc(x.p.AdmNo)}<td>${esc(x.p.RollNo)}<td class="n">${esc(x.p.Name)}${x.cells}<td>${x.max?x.got+'/'+x.max:''}<td>${x.per==null?'':x.per.toFixed(1)}${sr?'<td>'+x.rank:''}<td>${x.rem.join(' ')}`;
 const sum=`<br><table><tr><th>Subject<th>Teacher<th>Appeared<th>Average %<th style="width:25%">Principal's remarks<th>Sign`+stats.map(x=>`<tr><td class="n">${esc(x.s.Subject)}<td class="n">${esc(x.s.Teacher)}<td>${x.appear}<td>${x.avg}<td><td>`).join('')+`</table><p><b>Class QPI (major subjects): ${maj.length?(maj.reduce((a,x)=>a+ +x.avg,0)/maj.length).toFixed(2):'-'} %</b></p><div class="sign"><b>Class Teacher</b><b>I/c Examination</b><b>Principal</b></div>`;
-const box=$('report'),page=(list,last)=>`<div class="page">${head}<table class="data">${thead}<tbody>${list.map(line).join('')}${last?foot('Below pass marks','low')+foot('Absent','ab'):''}</tbody></table>${last?sum:''}</div>`;
+$('csv').hidden=false;const box=$('report'),page=(list,last)=>`<div class="page">${head}<table class="data">${thead}<tbody>${list.map(line).join('')}${last?foot('Below pass marks','low')+foot('Absent','ab'):''}</tbody></table>${last?sum:''}</div>`;
 const size=land=>{box.style.setProperty('--w',land?'281mm':'194mm');box.style.setProperty('--row','16pt')};
 let land=sr;size(land);box.innerHTML=page(rows,true);const t=box.querySelector('.data');if(!land&&t.scrollWidth>t.parentNode.clientWidth+2){land=true;size(land);box.innerHTML=page(rows,true)}
 const H=land?550:785,sumH=stats.length*17+150,cap1=Math.floor((H-125)/16),cap2=Math.max(0,Math.floor((H-125-sumH)/16)),n=rows.length;
@@ -107,5 +143,5 @@ let over=false;if(n>cap2){const k=Math.min(cap1,n);box.innerHTML=page(rows.slice
 box.style.setProperty('--row',Math.max(16,Math.min(23,Math.floor((H-125)/Math.min(n,cap1))))+'pt');if(n<=cap2||n-cap1>0)box.style.setProperty('--row','16pt');
 $('page').textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:7mm}`;
 $('tip').textContent=`Print on A4 ${land?'landscape, two-sided, flip on short edge':'portrait, two-sided, flip on long edge'}, scale 100%.`+(over?' This class is too large for one sheet at 12 pt, so it will run onto another.':'')}
-$('print').onclick=()=>print();$('close').onclick=()=>show(home);
+$('print').onclick=()=>print();$('close').onclick=()=>show(...home);
 </script></body></html>
