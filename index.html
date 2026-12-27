@@ -32,7 +32,7 @@ td input{width:72px;text-align:center}input.bad,.fail{background:#fee2e2;color:v
 </main>
 <div id="box" hidden><div role="alertdialog"><b id="ico"></b><p id="msg"></p><button id="yes">OK</button><button id="no" class="red">Cancel</button></div></div>
 <script>
-const API='PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+const API='https://script.google.com/macros/s/AKfycbynMdNaRHnpUrZNGW-mqPblwfmXx9E3-W4M6K88hnyE8px893clvMM8feQ_1apaLLyOUw/exec';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let auth,meta,data,dirty=false;
 function say(text,kind='ok',ask=false){return new Promise(res=>{$('box').className=kind;$('ico').textContent={ok:'✅',err:'⛔',warn:'⚠️',wait:'⏳'}[kind];$('msg').textContent=text;$('yes').hidden=kind=='wait';$('no').hidden=!ask;$('box').hidden=false;if(kind!='wait')$('yes').focus();$('yes').onclick=()=>{$('box').hidden=true;res(true)};$('no').onclick=()=>{$('box').hidden=true;res(false)}})}
