@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marks Register</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Examination Module</title>
 <style>
 :root{--ink:#1e3a8a;--a:#2563eb;--red:#b91c1c;--paper:#eef2ff;--card:#fff;--text:#172033;--line:#c7d2e8}
 [data-theme=green]{--ink:#065f46;--a:#059669;--paper:#ecfdf5}
@@ -46,10 +46,29 @@ td input{width:90px;text-align:center}.ab{min-height:40px;margin:0 0 0 4px;paddi
 .sched{display:flex;gap:1.5mm;align-items:flex-start}.sched table{flex:1}.qr{width:max(8em,18mm);flex:none;background:#fff}.qr svg{display:block;width:100%;height:auto}
 .card .sign span{border-top:1px solid #000;padding:0 .4em}
 #report.bw .card .head{background:#fff;border-bottom:2px solid #000;border-radius:0}#report.bw .card em{background:#fff;border:1px solid #000}
+header{flex-wrap:wrap}body.pc main{max-width:1200px}
+@media screen{#report .page{zoom:var(--z,1)}body.pc #report .page{zoom:1}}
+@media screen and (max-width:600px){
+header{padding:max(6px,env(safe-area-inset-top)) 8px 6px}header h1{font-size:15px;flex-basis:calc(100% - 52px)}header img{width:36px;height:36px}header select{flex:1;padding:6px;margin:0}header button{min-height:38px;padding:4px 14px;background:#fff3}
+main{margin:8px auto;padding:0 8px}section{padding:12px;border-radius:18px}.grid{grid-template-columns:1fr}
+input,select{min-height:48px}section button:not(.ab){width:100%;min-height:50px;margin:10px 0 0;border-radius:14px}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;bottom:0;margin:0 -12px;padding:10px 12px max(10px,env(safe-area-inset-bottom));box-shadow:0 -4px 12px #0003}#actions button:not(.ab){margin:0}
+#sheet input{font-size:22px;font-weight:700}.ab{min-height:48px;min-width:56px}.fields>div{grid-template-columns:1fr 1fr}}
+@media screen and (max-width:600px){
+html{-webkit-text-size-adjust:100%}body{overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+h2{font-size:20px;margin:4px 0}h3{font-size:17px;margin:14px 0 8px}
+#welcome summary{min-height:44px;display:flex;align-items:center}#welcome details p{line-height:1.6}
+#splash{padding:24px}#splash img{width:110px}
+input[type=file]{max-width:100%;font-size:14px}input[type=date]{-webkit-appearance:none;appearance:none}
+#subs>div{border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+#find{position:sticky;top:108px;z-index:2}#count{text-align:center;font-weight:700}
+#sheet td:nth-child(n+5){width:100%;display:flex;gap:8px;align-items:center}#sheet td input{flex:1;width:auto;min-width:0;margin:0}#sheet .ab{margin:0}
+#box{place-items:end center;padding:0}#box div{max-width:none;border-radius:22px 22px 0 0;padding:20px 16px max(16px,env(safe-area-inset-bottom));max-height:85vh;overflow:auto}#box button{width:100%;min-height:50px;margin:8px 0 0;border-radius:14px}
+#report{overflow-x:auto;padding:0}}
 @media print{header,main>section,#box,#splash{display:none!important}main{max-width:none;margin:0;padding:0}body{background:#fff}.scroll{overflow:visible}.page{margin:0}.page+.page{break-before:page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style id="page"></style></head><body>
 <div id="splash"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"><h2>DAV Public School, Buxar</h2><p>Marks Register</p></div>
-<header><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt=""><h1>DAV Public School, Buxar</h1><select id="theme" aria-label="Color theme"><option value="">Blue</option><option value="green">Green</option><option value="maroon">Maroon</option><option value="purple">Purple</option><option value="dark">Dark</option></select><button id="help" aria-label="Help">?</button><button id="out" class="red" hidden>Logout</button></header>
+<header><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt=""><h1>DAV Public School, Buxar</h1><select id="theme" aria-label="Color theme"><option value="">Blue</option><option value="green">Green</option><option value="maroon">Maroon</option><option value="purple">Purple</option><option value="dark">Dark</option></select><button id="vw" type="button">PC view</button><button id="help" aria-label="Help">?</button><button id="out" class="red" hidden>Logout</button></header>
 <main>
 <section id="welcome"><h2>Welcome</h2><p>Enter marks and print tabulation charts. Tap a step to read it.</p><details open><summary>1. Log in</summary><p>Tap Get started, choose class and section, session, enter your PIN and tap Log in.</p></details><details><summary>2. Set up a subject</summary><p>Choose exam and subject. Enter full marks, pass marks (above 32%), type and teacher. Major marks count in the total; Minor and Grade do not. Grade also shows an 8-point grade. Classes XI and XII can add Practical or IA.</p></details><details><summary>3. Enter marks</summary><p>Type the marks. After 2 digits the cursor moves on; for a single digit press Enter or Next. Tap AB for absent. If full marks are 100, press Enter after 10.</p></details><details><summary>4. Save or submit</summary><p>Save data keeps your work and lets you edit later. Refresh reloads saved marks. Clear empties the screen. Final submit locks the data for ever.</p></details><details><summary>5. Reports without login</summary><p>On the login screen choose class, session and exam, then tap View report.</p></details><details><summary>6. Print on one sheet</summary><p>Tap Print, choose A4, scale 100% and two-sided printing.</p></details><details><summary>7. Attendance sheets and admit cards</summary><p>Under Reports, choose the report and exam, then add each subject with its date. Admit cards need the class PIN. Add photos from a Drive folder or upload them; name each photo with the admission number.</p></details><button id="start">Get started</button></section>
 <section id="login" hidden><div class="grid"><label>Class and section<select id="cls"></select></label><label>Session<select id="ses"></select></label><label>PIN<input id="pin" type="password" inputmode="numeric"></label></div><button id="go">Log in</button></section>
@@ -80,6 +99,11 @@ let home=['login','reports'],SUBS={},CLS='';
 const theme=t=>{document.documentElement.dataset.theme=t;$('theme').value=t};
 try{theme(localStorage.theme||'')}catch(e){}
 $('theme').onchange=()=>{theme($('theme').value);try{localStorage.theme=$('theme').value}catch(e){}};
+const view_=pc=>{document.body.classList.toggle('pc',pc);document.querySelector('meta[name=viewport]').content=pc?'width=1100':'width=device-width,initial-scale=1,viewport-fit=cover';$('vw').textContent=pc?'Mobile view':'PC view';fit()};
+function fit(){const r=$('report');r.style.removeProperty('--z');const p=r.querySelector('.page');if(p&&p.offsetWidth&&r.clientWidth)r.style.setProperty('--z',Math.min(1,(r.clientWidth-16)/p.offsetWidth))}
+$('vw').onclick=()=>{const pc=!document.body.classList.contains('pc');view_(pc);try{localStorage.view=pc?'pc':''}catch(e){}};
+new MutationObserver(fit).observe($('report'),{childList:true});addEventListener('resize',fit);
+try{view_(localStorage.view=='pc')}catch(e){view_(false)}
 $('start').onclick=()=>show(...back);let back=['login','reports'];
 $('help').onclick=()=>{const v=['reports','login','pick','entry','bar','report'].filter(i=>!$(i).hidden);if(v.length)back=v;show('welcome')};
 $('go').onclick=async()=>{const[Class,Section]=$('cls').value.split(' - ');auth={Class,Section,Session:$('ses').value,PIN:$('pin').value};if(!Class||!auth.Session||!auth.PIN)return say('Choose class, session and enter the PIN.','warn');meta=await api('login');opts('exam',meta.exams);opts('sub',meta.subjects);opts('teacher',meta.teachers);document.querySelectorAll('.sr').forEach(e=>e.hidden=!senior());$('pin').value='';back=['pick'];$('out').hidden=false;show('pick')};
