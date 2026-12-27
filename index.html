@@ -69,6 +69,14 @@ input[type=file]{max-width:100%;font-size:14px}input[type=date]{-webkit-appearan
 .card{line-height:1.25}
 #report .big .card th,#report .big .card td,.big .card .sign{font-size:1em}
 .big .card h4{margin:.5em 0 .1em}.big .card .sign{padding-top:1.6em}.big .photo{width:6em;height:7.5em}.big .qr{width:5.5em}
+@media screen{
+body{background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--a) 22%,transparent),transparent 45%),radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--ink) 18%,transparent),transparent 45%),var(--paper) fixed;min-height:100vh}
+header{box-shadow:0 4px 16px #0004}section{border-top:5px solid var(--a);box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 18%,transparent)}
+section h2,section h3{color:var(--a)}section button:not(.ab){background:linear-gradient(135deg,var(--a),var(--ink));box-shadow:0 4px 12px #0003}section button.red:not(.ab){background:linear-gradient(135deg,#ef4444,#991b1b)}
+input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--a) 45%,transparent);border-color:var(--a)}
+#welcome{text-align:center}#welcome details{text-align:left}details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:color-mix(in srgb,var(--a) 6%,transparent)}details[open]{border-color:var(--a)}
+#sheet th{background:var(--ink);color:#fff}#sheet tr:nth-child(even){background:color-mix(in srgb,var(--a) 8%,transparent)}
+#start::before{content:"🚀 "}#go::before{content:"🔑 "}#open::before{content:"✏️ "}#rep::before,#pub::before{content:"📄 "}#save::before{content:"💾 "}#final::before{content:"🔒 "}#refresh::before{content:"🔄 "}#clear::before{content:"🧹 "}#print::before{content:"🖨️ "}}
 @media print{header,main>section,#box,#splash{display:none!important}main{max-width:none;margin:0;padding:0}body{background:#fff}.scroll{overflow:visible}.page{margin:0}.page+.page{break-before:page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style id="page"></style></head><body>
 <div id="splash"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"><h2>DAV Public School, Buxar</h2><p>Marks Register</p></div>
@@ -82,12 +90,13 @@ input[type=file]{max-width:100%;font-size:14px}input[type=date]{-webkit-appearan
 <button id="pub">View report</button></section>
 <section id="pick" hidden><div class="grid"><label>Exam<select id="exam"></select></label><label>Subject<select id="sub"></select></label></div>
 <div class="grid" id="setup" hidden><label>Full marks<input id="full" type="number" min="1" max="100"></label><label>Pass marks (above 32%)<input id="pass" type="number"></label><label>Subject type<select id="type"><option>Major</option><option>Minor</option><option>Grade</option></select></label><label class="sr">Practical or IA<select id="extra"><option value="">None</option><option value="PR">Practical</option><option value="IA">IA</option></select></label><label class="sr">Practical / IA full marks<input id="efull" type="number"></label><label>Subject teacher<select id="teacher"></select></label></div>
-<p id="note"></p><button id="open">Open data entry</button><button id="rep">View report</button></section>
-<section id="entry" hidden><h3 id="title"></h3><input id="find" type="search" placeholder="Search name, roll or admission number"><p id="count"></p><div class="scroll"><table id="sheet"></table></div><div id="actions"><button id="refresh">Refresh</button><button id="clear">Clear</button><button id="save">Save data</button><button id="final" class="red">Final submit</button><button id="back">Back</button></div></section>
+<p id="note"></p><button id="open">Open data entry</button><button id="rep">View report</button><details><summary>📥 Import students in bulk</summary><p>Adds or updates students of the logged-in class. Columns: AdmNo, Name, RollNo, DOB (DD/MM/YYYY), Mother, Father.</p><input id="sfile" type="file" accept=".xlsx,.xls,.csv"><button id="simp">Import students</button><button id="stpl">Download template</button></details></section>
+<section id="entry" hidden><h3 id="title"></h3><details><summary>📥 Import marks from a file</summary><p>Columns: AdmNo, Marks, Practical (only for Practical or IA). Check the marks, then tap Save data.</p><input id="mfile" type="file" accept=".xlsx,.xls,.csv"><button id="mtpl">Download class template</button></details><input id="find" type="search" placeholder="Search name, roll or admission number"><p id="count"></p><div class="scroll"><table id="sheet"></table></div><div id="actions"><button id="refresh">Refresh</button><button id="clear">Clear</button><button id="save">Save data</button><button id="final" class="red">Final submit</button><button id="back">Back</button></div></section>
 <section id="bar" hidden><button id="print">Print or save PDF</button><button id="csv">Download for Excel</button><button id="close">Back</button><p id="tip"></p></section>
 <div id="report" class="scroll" hidden></div>
 </main>
 <div id="box" hidden><div role="alertdialog"><b id="ico"></b><p id="msg"></p><button id="yes">OK</button><button id="no" class="red">Cancel</button></div></div>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbyoVo6qQeUI9I5B3oi5lZeecKAcQbNehqtHuowhoViRWuZdJ7TcpIoJgJ1nmAzcCOl_XQ/exec';
@@ -190,4 +199,15 @@ box.style.setProperty('--row',Math.max(16,Math.min(23,Math.floor((H-125)/Math.mi
 $('page').textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:7mm}`;
 $('tip').textContent=`Print on A4 ${land?'landscape, two-sided, flip on short edge':'portrait, two-sided, flip on long edge'}, scale 100%.`+(over?' This class is too large for one sheet at 12 pt, so it will run onto another.':'')}
 $('print').onclick=()=>print();$('close').onclick=()=>show(...home);
+async function readRows(file,tab){if(!window.XLSX)throw Error('The import tool did not load. Check your internet connection.');const w=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true,raw:true});
+return XLSX.utils.sheet_to_json(w.Sheets[tab]||w.Sheets[w.SheetNames[0]],{defval:'',raw:true}).map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k.trim(),v instanceof Date?v.toLocaleDateString('en-GB'):String(v).trim()])))}
+const template=(name,tab,list)=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(list),tab);XLSX.writeFile(w,name)};
+$('stpl').onclick=()=>template('students.xlsx','Students',[['AdmNo','Name','RollNo','DOB','Mother','Father']]);
+$('simp').onclick=async()=>{const f=$('sfile').files[0];if(!f)return say('Choose a file first.','warn');let list;try{list=(await readRows(f,'Students')).filter(r=>r.AdmNo||r.Name)}catch(e){return say(e.message,'err')}
+if(!list.length||list.some(r=>!r.AdmNo||!r.Name))return say('Every row needs AdmNo and Name. Check the column headings.','err');
+if(!await say(`Import ${list.length} students into Class ${auth.Class} - ${auth.Section}?`,'warn',true))return;const r=await api('import',{students:list});$('sfile').value='';data=null;$('sub').value='';$('setup').hidden=true;say(`${r.added} students added, ${r.updated} updated.`)};
+$('mtpl').onclick=()=>template('marks.xlsx','Marks',[['AdmNo','Name','Marks','Practical'],...data.students.map(p=>[p.AdmNo,p.Name,'',''])]);
+$('mfile').onchange=async()=>{const f=$('mfile').files[0];$('mfile').value='';if(!f)return;if(data.setup.Final=='YES')return say('This subject is locked and cannot be changed.','err');let list;try{list=await readRows(f,'Marks')}catch(e){return say(e.message,'err')}
+let done=0,bad=0;list.forEach(r=>[['Marks','Marks'],['Extra','Practical']].forEach(([c,col])=>{const v=String(r[col]||'').toUpperCase();if(!v)return;const b=boxes().find(b=>b.dataset.a==r.AdmNo&&b.dataset.c==c);if(b&&valid(v,+b.dataset.m)){b.value=v;b.classList.remove('bad');done++}else bad++}));
+if(done)dirty=true;tally();say(`${done} marks filled, ${bad} skipped. Check them, then save.`,bad||!done?'warn':'ok')};
 </script></body></html>
