@@ -86,7 +86,7 @@ input[type=file]{max-width:100%;font-size:14px}input[type=date]{-webkit-appearan
 <div id="box" hidden><div role="alertdialog"><b id="ico"></b><p id="msg"></p><button id="yes">OK</button><button id="no" class="red">Cancel</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-const API='https://script.google.com/macros/s/AKfycbzB9xhKGdNqY2MNgma-Pr7JjimwGnIdTL1NSE3JHSbPXVVzfW0yUdWRfbrQVPPnW9p_OQ/exec';
+const API='https://script.google.com/macros/s/AKfycbyoVo6qQeUI9I5B3oi5lZeecKAcQbNehqtHuowhoViRWuZdJ7TcpIoJgJ1nmAzcCOl_XQ/exec';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let auth,meta,data,dirty=false;
 function say(text,kind='ok',ask=false){return new Promise(res=>{$('box').className=kind;$('ico').textContent={ok:'✅',err:'⛔',warn:'⚠️',wait:'⏳'}[kind];$('msg').textContent=text;$('yes').hidden=kind=='wait';$('no').hidden=!ask;$('box').hidden=false;if(kind!='wait')$('yes').focus();$('yes').onclick=()=>{$('box').hidden=true;res(true)};$('no').onclick=()=>{$('box').hidden=true;res(false)}})}
