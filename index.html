@@ -85,6 +85,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 .att th:nth-child(-n+4),.att td:nth-child(-n+4){width:1%;white-space:nowrap}#report .att tbody tr{background:#fff}
 #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}#tabs button{margin:0;padding:8px 2px;font-size:13px;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px}#tabs button.on{background:var(--a);color:#fff}
 .ap{float:right;width:calc(var(--row) * .75);height:calc(var(--row) - 1mm);border:1px solid #000}.ap img{width:100%;height:100%;object-fit:cover}#plist label{display:flex;gap:8px;align-items:center}#plist input{width:22px;min-height:22px}
+#report .tb th,#report .tb td{padding:0 1px}
+.tp{text-align:center}.tp>img{width:50px;float:left}.tp h2,.tp h3{margin:2px}#report .tp td,#report .tp th{height:auto;padding:2px;font-size:10pt}#report .tp td.lo{background:#fecaca}#report .tp td.hi{background:#bbf7d0}.dept span{writing-mode:vertical-rl;letter-spacing:2px;font-weight:800}
 @media print{#tabs{display:none}header,main>section,#box,#splash{display:none!important}main{max-width:none;margin:0;padding:0}body{background:#fff}.scroll{overflow:visible}.page{margin:0}.page+.page{break-before:page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style id="page"></style></head><body>
 <div id="splash"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"><h2>DAV Public School, Buxar</h2><p>Marks Register</p></div>
@@ -195,28 +197,55 @@ const tally=()=>{const b=boxes();$('count').textContent=`Filled ${b.filter(x=>x.
 $('sheet').addEventListener('input',tally);$('sheet').addEventListener('click',tally);
 new MutationObserver(()=>{$('find').value='';tally()}).observe($('sheet'),{childList:true});
 $('find').oninput=()=>{const q=$('find').value.toLowerCase();[...$('sheet').querySelectorAll('tr')].slice(1).forEach(t=>t.hidden=!t.textContent.toLowerCase().includes(q))};
-function report(Exam,r,c){const sr=['XI','XII'].includes(c.Class),S=r.setups.sort((a,b)=>(a.Type!='Major')-(b.Type!='Major'));
-const isEl=s=>sr&&/physical|info|paint/i.test(s.Subject),el=S.filter(isEl),G=S.filter(s=>!isEl(s)).map(s=>[s]);if(el.length)G.push(el);
-const E=g=>isEl(g[0]),ex=g=>g.some(s=>s.Extra),gr=g=>g.some(s=>s.Type=='Grade'),width=g=>(E(g)?1:0)+(ex(g)?3:1)+(gr(g)?1:0);
-const get=(s,p)=>r.marks[s.Subject]?.[p.AdmNo]||{},full=s=>+s.Full+(+s.ExtraFull||0);
-const rows=r.students.map(p=>{let got=0,max=0,rem=[],cells='';G.forEach(g=>{const s=g.find(s=>get(s,p).Marks||get(s,p).Extra)||g[0],m=get(s,p),v=m.Marks||'',x=m.Extra||'',has=v!==''||x!=='',ab=v=='AB'&&(!s.Extra||x=='AB'),t=(+v||0)+(+x||0),low=v!==''&&v!='AB'&&+v<+s.Pass;
-const td=(a,bad)=>`<td class="${bad?'fail':''}">${esc(a)}`;if(E(g))cells+=td(has?s.Subject.slice(0,3):'');cells+=td(v,low);if(ex(g))cells+=td(x)+td(ab?'AB':has?t:'');if(gr(g))cells+=td(has?(ab?'AB':grade(t/full(s)*100)):'');if(low)rem.push(s.Subject.slice(0,3).toUpperCase());if(has&&s.Type=='Major'){got+=t;max+=full(s)}});return{p,cells,rem,got,max,per:max?got/max*100:null}});
+function report(Exam,r,c){$('csv').hidden=false;
+const sr=['XI','XII'].includes(c.Class),nine=['IX','X'].includes(c.Class);
+const code=n=>[['^eng','ENG'],['^hin','HIN'],['^san','SAN'],['^soc','SSC'],['^math','MAT'],['^sci','SCI'],['^gk|general','GK'],['naitik|moral','NS'],['comp|ict|^it$',nine?'IT':'ICT'],['draw','DWG'],['^phys(ics)?$','PHY'],['^chem','CHEM'],['^bio','BIO'],['physical|ph.?ed','PHED'],['info|^ip$','IP'],['paint','PAINT']].find(x=>new RegExp(x[0],'i').test(n))?.[1]||n.toUpperCase().slice(0,5);
+const find=(set,k)=>set.find(s=>code(s.Subject)==k),full=s=>+s.Full+(+s.ExtraFull||0);
+const get=(src,s,p)=>(s&&src.marks[s.Subject]?.[p.AdmNo])||{};
+const val=(src,s,p)=>{const m=get(src,s,p),v=m.Marks||'',x=m.Extra||'',has=v!==''||x!=='';return{v,x,has,ab:v=='AB'&&(!x||x=='AB'),t:(+v||0)+(+x||0),f:s?full(s):0}};
+const sci=(src,p)=>{const own=find(src.setups,'SCI');if(own)return val(src,own,p);const l=['PHY','CHEM','BIO'].map(k=>val(src,find(src.setups,k),p)).filter(a=>a.has);return{has:!!l.length,ab:l.length&&l.every(a=>a.ab),t:l.reduce((n,a)=>n+a.t,0),f:l.reduce((n,a)=>n+a.f,0)}};
+const shown=a=>!a.has?'':a.ab?'AB':a.t;
+const majors=nine?['ENG','SAN','HIN','MAT','PHY','CHEM','BIO','SCI','SSC']:['ENG','HIN','SAN','SSC','MAT','SCI'],minors=nine?['IT']:['GK','NS','ICT','DWG'];
+const extraCodes=r.setups.map(s=>code(s.Subject)).filter(k=>![...majors,...minors].includes(k));
+const cols=sr?['ENG','PHY','CHEM','BIO','MAT']:[...majors,...minors,...extraCodes];
+const elective=r.setups.filter(s=>!['ENG','PHY','CHEM','BIO','MAT'].includes(code(s.Subject)));
+const eName=s=>({PHED:'Ph.Edu.',IP:'IP',PAINT:'Painting'}[code(s.Subject)]||s.Subject);
+const td=(a,bad)=>`<td class="${bad?'fail':''}">${esc(a)}`;
+const rows=r.students.map(p=>{let got=0,max=0,rem=[],cells='';
+const add=(s,a)=>{if(!s||!a.has)return;if(s.Type=='Major'){got+=a.t;max+=a.f}};
+const low=(s,a)=>s&&a.v!==''&&a.v!=='AB'&&+a.v<+s.Pass;
+if(sr){cols.forEach(k=>{const s=find(r.setups,k),a=val(r,s,p),l=low(s,a);cells+=td(a.v,l)+td(a.x)+td(shown(a));add(s,a);if(l)rem.push(k)});
+const mine=elective.filter(s=>val(r,s,p).has);[0,1].forEach(i=>{const s=mine[i],a=val(r,s,p);if(!i)cells+=td(s?eName(s):'');cells+=td(a.v||'',low(s,a))+td(a.x||'')+td(shown(a));add(s,a)})}
+else cols.forEach(k=>{if(nine&&k=='SCI'){const a=sci(r,p);cells+=td(shown(a),a.has&&!a.ab&&a.t<a.f*.33);if(find(r.setups,'SCI'))add(find(r.setups,'SCI'),a);return}
+const s=find(r.setups,k),a=val(r,s,p),l=low(s,a);cells+=td(a.v?shown(a):'',l);add(s,a);if(!nine&&minors.includes(k))cells+=td(a.has&&!a.ab?grade(a.t/a.f*100):'');if(l)rem.push(k)});
+return{p,cells,rem,got,max,per:max?got/max*100:null}});
 rows.forEach(x=>x.rank=x.per==null?'':1+rows.filter(y=>y.per>x.per).length);
-const stats=S.map(s=>{const all=r.students.map(p=>get(s,p)).filter(m=>m.Marks),n=all.filter(m=>m.Marks!='AB');return{s,appear:n.length,ab:all.length-n.length,low:n.filter(m=>+m.Marks<+s.Pass).length,avg:n.length?(n.reduce((a,m)=>a+(+m.Marks)+(+m.Extra||0),0)/n.length/full(s)*100).toFixed(2):'-'}});
-const maj=stats.filter(x=>x.s.Type=='Major'&&x.avg!='-');
-const foot=(label,k)=>`<tr><th colspan="3">${label}`+G.map(g=>`<td colspan="${width(g)}">${stats.filter(x=>g.includes(x.s)).reduce((a,x)=>a+x[k],0)}`).join('')+`<td colspan="${sr?4:3}">`;
-const head=`<div class="head"><img src="${$('splash').querySelector('img').src}" alt=""><div><b>DAV PUBLIC SCHOOL, BUXAR</b>Examination Department: ${esc(Exam)}<br>Tabulation Chart ${esc(c.Session)}, Class ${esc(c.Class)} [${esc(c.Section)}]</div></div>`;
-const thead=`<thead><tr><th rowspan="2">Adm<th rowspan="2">Roll<th rowspan="2">Student's name`+G.map(g=>`<th colspan="${width(g)}">${E(g)?'Elective':esc(g[0].Subject)}`).join('')+`<th rowspan="2">Total<th rowspan="2">%${sr?'<th rowspan="2">Rank':''}<th rowspan="2">Remark<tr>`+G.map(g=>(E(g)?'<th>Sub':'')+(ex(g)?`<th>TH<th>${g.find(s=>s.Extra).Extra}<th>Tot`:`<th>${E(g)?'Marks':g[0].Full}`)+(gr(g)?'<th>GR':'')).join('')+'</thead>';
-const line=x=>`<tr><td>${esc(x.p.AdmNo)}<td>${esc(x.p.RollNo)}<td class="n">${esc(x.p.Name)}${x.cells}<td>${x.max?x.got+'/'+x.max:''}<td>${x.per==null?'':x.per.toFixed(1)}${sr?'<td>'+x.rank:''}<td>${x.rem.join(' ')}`;
-const sum=`<br><table><tr><th>Subject<th>Teacher<th>Appeared<th>Average %<th style="width:25%">Principal's remarks<th>Sign`+stats.map(x=>`<tr><td class="n">${esc(x.s.Subject)}<td class="n">${esc(x.s.Teacher)}<td>${x.appear}<td>${x.avg}<td><td>`).join('')+`</table><p><b>Class QPI (major subjects): ${maj.length?(maj.reduce((a,x)=>a+ +x.avg,0)/maj.length).toFixed(2):'-'} %</b></p><div class="sign"><b>Class Teacher</b><b>I/c Examination</b><b>Principal</b></div>`;
-$('csv').hidden=false;const box=$('report'),page=(list,last)=>`<div class="page">${head}<table class="data">${thead}<tbody>${list.map(line).join('')}${last?foot('Below pass marks','low')+foot('Absent','ab'):''}</tbody></table>${last?sum:''}</div>`;
+const mean=(src,k,part)=>{if(!src)return null;const s=find(src.setups,k)||elective.find(e=>e.Subject==k);const own=src.setups.find(e=>e.Subject==s?.Subject);
+const l=r.students.map(p=>k=='SCI'&&nine?sci(src,p):val(src,own,p)).filter(a=>a.has&&!a.ab);if(!l.length)return null;
+return l.reduce((n,a)=>n+(part=='th'?(+a.v||0)/+own.Full:part=='pr'?(+a.x||0)/(+own.ExtraFull||1):a.t/a.f),0)/l.length*100};
+const fx=v=>v==null?'-':v.toFixed(2);
+const names={ENG:'English',HIN:'Hindi',SAN:'Sanskrit',SSC:'Social Science',MAT:'Mathematics',SCI:'Science',GK:'GK',NS:'Naitik Siksha',ICT:'Computer',IT:'Computer',DWG:'Drawing',PHY:'Physics',CHEM:'Chemistry',BIO:'Biology'};
+const list=sr?[...cols.map(k=>[k,find(r.setups,k)]),...elective.map(s=>[s.Subject,s])]:cols.map(k=>[k,find(r.setups,k)]);
+const stats=list.map(([k,s])=>{const l=r.students.map(p=>k=='SCI'&&nine?sci(r,p):val(r,s,p)).filter(a=>a.has);return{k,s,appear:l.filter(a=>!a.ab).length,ab:l.filter(a=>a.ab).length,low:s?r.students.filter(p=>{const a=val(r,s,p);return a.v!==''&&a.v!='AB'&&+a.v<+s.Pass}).length:l.filter(a=>!a.ab&&a.t<a.f*.33).length,now:mean(r,k),old:mean(r.prev,k)}});
+const main=stats.filter(x=>(nine?['ENG','SAN','HIN','MAT','SCI','SSC']:sr?stats.map(y=>y.k):majors).includes(x.k)&&x.now!=null);
+const qpi=key=>{const l=main.filter(x=>x[key]!=null);return l.length?(l.reduce((a,x)=>a+x[key],0)/l.length).toFixed(2)+'%':'-'};
+const head=`<div class="head"><img src="${$('splash').querySelector('img').src}" alt=""><div><b>DAV PUBLIC SCHOOL, BUXAR</b>TABULATION CHART [${esc(c.Session)}]</div><p>[EXAMINATION DEPARTMENT]<br>${esc(Exam)}<br>CLASS : ${esc(c.Class)} [ ${esc(c.Section)} ]</p></div>`;
+const max=k=>find(r.setups,k)?.Full??(nine&&k=='SCI'?80:'');
+let thead;
+if(sr){const three=(a,b)=>`<th>${a}<th>${b}<th>TOT`,m=k=>{const s=find(r.setups,k);return`<th>${s?.Full??''}<th>${s?.ExtraFull??''}<th>${s?full(s):''}`};
+thead=`<tr><th rowspan="4">Adm No.<th rowspan="4">Roll No.<th>SUBJECT NAME →<th colspan="15">MAJOR SUBJECT<th colspan="4">PHED/ IP/ PAINTING<th colspan="3">EXTRA<th rowspan="4">TOT<th rowspan="4">PER<th rowspan="4">RANK<th rowspan="4">Subject Remark<tr><th rowspan="3">Student's name<br>Max marks ↓<th colspan="3">ENG<th colspan="3">PHY<th colspan="3">CHEM<th colspan="3">BIO<th colspan="3">MATH<th rowspan="3">SUB<th rowspan="2">TH<th rowspan="2">PR<th rowspan="2">TOT<th colspan="3">6TH<tr>`+three('TH','IA')+three('TH','PR').repeat(3)+three('TH','IA')+three('TH','PR')+'<tr>'+cols.map(m).join('')+'<th>70/30<th>30/70<th>100<th><th><th>'}
+else{const w=k=>!nine&&minors.includes(k)?2:1;
+thead=`<tr><th rowspan="4">Adm No.<th rowspan="4">Roll No.<th>&nbsp;<th colspan="${majors.length}">MAJOR SUBJECT<th colspan="${[...minors,...extraCodes].reduce((n,k)=>n+w(k),0)}">MINOR SUBJECT<th rowspan="3">TOT<th rowspan="4">PER<th rowspan="4">REMARK<tr><th>SUBJECT NAME →`+cols.map(k=>`<th colspan="${w(k)}" ${nine&&['ENG','SAN','HIN'].includes(k)?'':'rowspan="2"'}>${k=='SSC'&&nine?'SSC<br><small>(E+G+H+C)</small>':k}`).join('')+'<tr><th rowspan="2">Student\'s name<br>Max marks →'+(nine?'<th>R1<th>R2<th>R3':'')+'<tr>'+cols.map(k=>`<th>${max(k)}`+(w(k)>1?'<th>GR':'')).join('')+`<th>${Math.max(0,...rows.map(x=>x.max))||''}`}
+const line=x=>`<tr><td>${esc(x.p.AdmNo)}<td>${esc(x.p.RollNo)}<td class="n">${esc(x.p.Name)}${x.cells}<td>${x.max?x.got:''}<td>${x.per==null?'':x.per.toFixed(sr?1:2)}${sr?'<td>'+x.rank:''}<td>${x.rem.join(', ')}`;
+const counts=(label,key)=>`<tr><th class="n">${label}`+stats.map(x=>`<td>${key?x[key]:''}`).join('');
+const summary=`<br><table><tr><th class="n">&nbsp;${stats.map(x=>`<th>${esc(x.k)}`).join('')}${counts('NUMBER OF STUDENTS SCORED &lt;33%','low')}${counts('NUMBER OF STUDENTS ABSENT','ab')}${counts('MID SESSION TC / ABSCONDING')}</table><br><table><tr><th>Subject<th>Name of subject teacher<th>Appear<th>${esc(r.prev?.exam||'Previous')} %<th>${esc(Exam)} average %${sr?'':'<th>+% or -%'}<th>Principal's remarks<th>Teacher's sign`+stats.filter(x=>x.s||x.k=='SCI').map(x=>`<tr><td class="n">${esc(names[x.k]||x.k)}<td class="n">${esc(x.s?.Teacher||'')}<td>${x.appear}<td>${fx(x.old)}<td>${sr?`TH ${fx(mean(r,x.k,'th'))} | PR ${fx(mean(r,x.k,'pr'))} | TOT ${fx(x.now)}`:fx(x.now)}${sr?'':`<td>${x.now!=null&&x.old!=null?(x.now-x.old).toFixed(2):''}`}<td><td>`).join('')+`<tr><th colspan="3">CLASS QPI % (Major Subject)<th>${qpi('old')}<th>${qpi('now')}<th colspan="${sr?2:3}"></table><div class="sign"><b>Class Teacher</b><b>I/c Examination<br>${new Date().toLocaleDateString('en-GB')}</b><b>Principal</b></div>`;
+const box=$('report'),page=(l,last)=>`<div class="page">${head}<table class="data tb"><thead>${thead}</thead><tbody>${l.map(line).join('')}</tbody></table>${last?summary:''}</div>`;
 const size=land=>{box.style.setProperty('--w',land?'281mm':'194mm');box.style.setProperty('--row','16pt')};
-let land=sr;size(land);box.innerHTML=page(rows,true);const t=box.querySelector('.data');if(!land&&t.scrollWidth>t.parentNode.clientWidth+2){land=true;size(land);box.innerHTML=page(rows,true)}
-const H=land?550:785,sumH=stats.length*17+150,cap1=Math.floor((H-125)/16),cap2=Math.max(0,Math.floor((H-125-sumH)/16)),n=rows.length;
-let over=false;if(n>cap2){const k=Math.min(cap1,n);box.innerHTML=page(rows.slice(0,k),false)+page(rows.slice(k),true);over=n-k>cap2}
-box.style.setProperty('--row',Math.max(16,Math.min(23,Math.floor((H-125)/Math.min(n,cap1))))+'pt');if(n<=cap2||n-cap1>0)box.style.setProperty('--row','16pt');
+let land=sr;size(land);box.innerHTML=page(rows,true);const t=box.querySelector('.tb');if(!land&&t.scrollWidth>t.parentNode.clientWidth+2){land=true;size(land);box.innerHTML=page(rows,true)}
+const H=land?550:785,cap1=Math.max(10,Math.floor((H-150)/16)),cap2=Math.max(0,Math.floor((H-150-stats.length*17-190)/16)),n=rows.length;
+if(n>cap2){const k=Math.min(cap1,n);box.innerHTML=page(rows.slice(0,k),false)+page(rows.slice(k),true)}
 $('page').textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:7mm}`;
-$('tip').textContent=`Print on A4 ${land?'landscape, two-sided, flip on short edge':'portrait, two-sided, flip on long edge'}, scale 100%.`+(over?' This class is too large for one sheet at 12 pt, so it will run onto another.':'')}
+$('tip').textContent=`Print on A4 ${land?'landscape':'portrait'}, two-sided, scale 100%.`+(n-cap1>cap2?' This class may need more than one sheet.':'')}
 $('print').onclick=()=>print();$('close').onclick=()=>show(...home);
 async function readRows(file,tab){if(!window.XLSX)throw Error('The import tool did not load. Check your internet connection.');const w=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true,raw:true});
 return XLSX.utils.sheet_to_json(w.Sheets[tab]||w.Sheets[w.SheetNames[0]],{defval:'',raw:true}).map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k.trim(),v instanceof Date?v.toLocaleDateString('en-GB'):String(v).trim()])))}
@@ -261,12 +290,30 @@ $('ulog').onclick=async()=>{auth={Role:role,User:$('user').value.trim(),Password
 async function summary(){const ses=$('xses').value,exam=$('xexam').value;if(!ses||!exam){say('Choose session and examination.','warn');throw 0}const r=await api('x_data',{ses,exam});const same=(a,b)=>a.Class==b.Class&&a.Section==b.Section;const M={};r.marks.forEach(m=>M[[m.Class,m.Section,m.Subject,m.AdmNo]]=m);
 const subs=[...new Set(r.setups.map(s=>s.Subject))],res=[['Class','Section','Adm','Roll','Name',...subs,'Total','%']];
 r.students.sort((a,b)=>(a.Class+a.Section).localeCompare(b.Class+b.Section)||a.RollNo-b.RollNo).forEach(p=>{let got=0,max=0;const cells=subs.map(n=>{const s=r.setups.find(s=>same(s,p)&&s.Subject==n),m=M[[p.Class,p.Section,n,p.AdmNo]];if(!s||!m)return'';if(s.Type=='Major'&&(m.Marks||m.Extra)){got+=(+m.Marks||0)+(+m.Extra||0);max+=+s.Full+(+s.ExtraFull||0)}return m.Marks=='AB'?'AB':(+m.Marks||0)+(+m.Extra||0)});res.push([p.Class,p.Section,p.AdmNo,p.RollNo,p.Name,...cells,got,max?(got/max*100).toFixed(2):''])});
-const T={},q=[['Teacher','Class','Section','Subject','Appeared','QPI %','Finalised']];r.setups.forEach(s=>{const v=r.marks.filter(m=>same(m,s)&&m.Subject==s.Subject&&m.Marks&&m.Marks!='AB').map(m=>pct(m,s)),sum=v.reduce((a,b)=>a+b,0);q.push([s.Teacher,s.Class,s.Section,s.Subject,v.length,v.length?(sum/v.length).toFixed(2):'',s.Final]);const t=T[s.Teacher]??={n:0,sum:0};t.n+=v.length;t.sum+=sum});
-const all=Object.values(T).reduce((a,t)=>({n:a.n+t.n,sum:a.sum+t.sum}),{n:0,sum:0}),av=t=>t.n?(t.sum/t.n).toFixed(2):'';
-return{Results:res,'Subject QPI':q,'Teacher QPI':[['Teacher','Entries','Overall QPI %'],...Object.entries(T).map(([n,t])=>[n,t.n,av(t)]),['All teachers',all.n,av(all)]]}}
-$('xview').onclick=async()=>{const s=await summary();view2(Object.entries(s).map(([n,l])=>`<h3>${n}</h3>${table(l)}`).join(''),['exam_'])};
+const RN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const order=(a,b)=>RN.indexOf(a.Class)-RN.indexOf(b.Class)||a.Section.localeCompare(b.Section);
+const avg=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null,two=v=>v==null?'':v.toFixed(2);
+const items=r.setups.slice().sort(order).map(s=>({...s,n:0,q:null}));items.forEach(s=>{const v=r.marks.filter(m=>same(m,s)&&m.Subject==s.Subject&&m.Marks&&m.Marks!='AB').map(m=>pct(m,s));s.n=v.length;s.q=avg(v)});
+const group=(key,l=items)=>l.reduce((o,x)=>((o[key(x)]??=[]).push(x),o),{}),mq=l=>avg(l.filter(x=>x.q!=null).map(x=>x.q));
+const dept=n=>/phys(?!ical)|chem|bio|^sci/i.test(n)?'SCIENCE':/math/i.test(n)?'MATHEMATICS':/eng/i.test(n)?'ENGLISH':/hin/i.test(n)?'HINDI':/san/i.test(n)?'SANSKRIT':/soc|hist|geo|eco/i.test(n)?'SOCIAL SCIENCE':/comp|ict|^it$|info/i.test(n)?'COMPUTER':'OTHERS';
+const teachers=Object.entries(group(x=>x.Teacher)).map(([name,l])=>({name,l,d:dept(l[0].Subject),q:mq(l)})).sort((a,b)=>a.d.localeCompare(b.d)||a.name.localeCompare(b.name));
+const overall=two(avg(teachers.filter(t=>t.q!=null).map(t=>t.q)));
+const wide=Math.max(1,...teachers.map(t=>t.l.length));
+return{Results:res,
+'Teacher Performance':[['S.N','Teacher','Department',...Array.from({length:wide},(_,i)=>'Class '+(i+1)),'Overall QPI'],...teachers.map((t,i)=>[i+1,t.name,t.d,...Array.from({length:wide},(_,j)=>t.l[j]?`${t.l[j].Class} ${t.l[j].Section} ${t.l[j].Subject}: ${two(t.l[j].q)}`:''),two(t.q)]),['','All teachers combined','',...Array(wide).fill(''),overall]],
+'Subject QPI':[['Teacher','Class','Section','Subject','Appeared','QPI %','Finalised'],...items.map(s=>[s.Teacher,s.Class,s.Section,s.Subject,s.n,two(s.q),s.Final])],
+'Class Section QPI':[['Class','Section','QPI % (major subjects)'],...Object.values(group(x=>x.Class+x.Section)).map(l=>[l[0].Class,l[0].Section,two(mq(l.filter(x=>x.Type=='Major')))])],
+'Class QPI':[['Class','QPI % (all sections)'],...Object.entries(group(x=>x.Class)).map(([k,l])=>[k,two(mq(l.filter(x=>x.Type=='Major')))])],
+'Subject Wise':[['Subject','QPI %'],...Object.entries(group(x=>x.Subject)).map(([k,l])=>[k,two(mq(l))])],
+list:{teachers,overall,ses,exam}}}
+function performance({teachers,overall,ses,exam}){const per=8,tone=q=>q==null?'':q<50?'lo':q>=75?'hi':'';let last='';
+const body=teachers.map((t,i)=>{const lines=Math.ceil(t.l.length/per);return Array.from({length:lines},(_,n)=>{let row='<tr>';if(!n){row+=`<td rowspan="${lines}">${i+1}<td class="n" rowspan="${lines}"><b>${esc(t.name)}</b>`;if(t.d!=last){last=t.d;row+=`<td class="dept" rowspan="${teachers.filter(x=>x.d==t.d).reduce((a,x)=>a+Math.ceil(x.l.length/per),0)}"><span>${t.d}</span>`}}
+row+=Array.from({length:per},(_,j)=>{const x=t.l[n*per+j];return x?`<td class="${tone(x.q)}">${esc(x.Class+' '+x.Section)} <small>${esc(x.Subject.slice(0,4))}</small><br><b>${x.q==null?'-':x.q.toFixed(2)}</b>`:'<td>'}).join('');return row+(n?'':`<td rowspan="${lines}" class="${tone(t.q)}"><b>${t.q==null?'-':t.q.toFixed(2)}</b>`)}).join('')}).join('');
+view2(`<div class="page tp">${logo()}<h2>DAV PUBLIC SCHOOL, LALGANJ, BUXAR</h2><h3>TEACHERS PERFORMANCE LIST (${esc(exam)}, ${esc(ses)})</h3><table><thead><tr><th>S.N<th>Teacher<th>Dept.<th colspan="${per}">Class, section, subject and QPI %<th>Overall QPI</thead><tbody>${body}<tr><th colspan="${per+3}">Overall QPI of all teachers combined<th>${overall||'-'}</tbody></table><p>Green: 75 and above. Red: below 50. Overall is the average of the class QPIs.</p><div class="sign"><b>I/c Examination</b><b>Principal</b></div></div>`,['exam_']);
+$('report').style.setProperty('--w','281mm');$('page').textContent='@page{size:A4 landscape;margin:7mm}';$('csv').hidden=false}
+$('xview').onclick=async()=>performance((await summary()).list);
 const book=(tabs,name)=>{const w=XLSX.utils.book_new();Object.entries(tabs).forEach(([n,l])=>XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(l),n));XLSX.writeFile(w,name)};
-$('xexp').onclick=async()=>book(await summary(),'results.xlsx');
+$('xexp').onclick=async()=>{const{list,...tabs}=await summary();book(tabs,'results.xlsx')};
 $('xrep').onclick=()=>{const[Class,Section]=$('xcls').value.split(' - '),Session=$('xses').value;if(!Class||!Session)return say('Choose session and class.','warn');auth={...auth,Class,Section,Session,PIN:'-'};$('rexam').value=$('xexam').value;CLS='';panel();show('exam_','reports')};
 $('abak').onclick=async()=>{const r=await api('ad_backup');await say('Backup saved in your Drive.');$('report').innerHTML='';view2(`<p><a href="${esc(r.url)}" target="_blank" rel="noopener">Open the backup</a></p>`,['admin_'])};
 $('atpl').onclick=async()=>{const r=await api('ad_heads');book(Object.fromEntries(Object.entries(r.tabs).map(([n,c])=>[n,[c.split(' ')]])),'import_template.xlsx')};
