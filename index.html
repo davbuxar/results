@@ -92,9 +92,10 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 @keyframes drift{to{background-position:100% 100%}}@keyframes grow{from{width:0}}
 @media(prefers-reduced-motion:reduce){body,header{animation:none!important}}
 #report.bw .page,#report.bw .page *{color:#000!important;background:#fff!important;border-color:#000!important}#report.bw img{filter:grayscale(1)}
+#report .tp td{vertical-align:top;font-size:9pt}#report .tp div{white-space:nowrap;padding:0 2px}#report .tp div.lo{background:#fecaca}#report .tp div.hi{background:#bbf7d0}#report .tp div.cq{border-top:1px solid #000;font-weight:700}#report .tp th.n{text-align:left}
 @media print{#tabs{display:none}header,main>section,#box,#splash{display:none!important}main{max-width:none;margin:0;padding:0}body{background:#fff}.scroll{overflow:visible}.page{margin:0}.page+.page{break-before:page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style id="page"></style></head><body>
-<div id="splash"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"><h2>DAV Public School</h2><p>Result Management System</p></div>
+<div id="splash"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"><h2>DAV Public School, Buxar</h2><p>Marks Register</p></div>
 <header><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt=""><h1>DAV Public School, Buxar</h1><select id="theme" aria-label="Color theme"><option value="">Blue</option><option value="green">Green</option><option value="maroon">Maroon</option><option value="purple">Purple</option><option value="dark">Dark</option></select><button id="vw" type="button">PC view</button><button id="abt" type="button">About</button><button id="help" aria-label="Help">?</button><button id="out" class="red" hidden>Logout</button></header>
 <main><nav id="tabs" hidden><button data-t="student">🎓 Student</button><button data-t="teacher">👩‍🏫 Teacher</button><button data-t="exam">📝 Examination</button><button data-t="admin">⚙️ Admin</button></nav>
 <section id="student" hidden><h3>Student</h3><div class="grid"><label>Admission No.<input id="sadm"></label><label>Date of birth<input id="sdob" placeholder="DD-MM-YYYY"></label></div><button id="slog">Continue</button>
@@ -120,7 +121,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-const API='https://script.google.com/macros/s/AKfycbze08gewswzV9HgM9fCTQkGjEpbb9DQ_ey5Wc3vvmQ3VaG8NLCt1rrbrBZ4PxQXGrvfUQ/exec';
+const API='https://script.google.com/macros/s/AKfycbxPjFxpbJF5tWfe8aZcUKk-kwezb_CsQFWfFIANoEedL5_F0Olrxp0YAW0vVHI5jpkgSQ/exec';
 const CFG={SchoolName:'DAV Public School, Lalganj, Buxar',ReportName:'DAV PUBLIC SCHOOL, BUXAR',ZoneName:'DAV PUBLIC SCHOOLS, BIHAR ZONE'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let auth,meta,data,dirty=false;
@@ -307,21 +308,23 @@ const order=(a,b)=>RN.indexOf(a.Class)-RN.indexOf(b.Class)||a.Section.localeComp
 const avg=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null,two=v=>v==null?'':v.toFixed(2);
 const items=r.setups.slice().sort(order).map(s=>({...s,n:0,q:null}));items.forEach(s=>{const v=r.marks.filter(m=>same(m,s)&&m.Subject==s.Subject&&m.Marks&&m.Marks!='AB').map(m=>pct(m,s));s.n=v.length;s.q=avg(v)});
 const group=(key,l=items)=>l.reduce((o,x)=>((o[key(x)]??=[]).push(x),o),{}),mq=l=>avg(l.filter(x=>x.q!=null).map(x=>x.q));
-const dept=n=>/phys(?!ical)|chem|bio|^sci/i.test(n)?'SCIENCE':/math/i.test(n)?'MATHEMATICS':/eng/i.test(n)?'ENGLISH':/hin/i.test(n)?'HINDI':/san/i.test(n)?'SANSKRIT':/soc|hist|geo|eco/i.test(n)?'SOCIAL SCIENCE':/comp|ict|^it$|info/i.test(n)?'COMPUTER':'OTHERS';
-const teachers=Object.entries(group(x=>x.Teacher)).map(([name,l])=>({name,l,d:dept(l[0].Subject),q:mq(l)})).sort((a,b)=>a.d.localeCompare(b.d)||a.name.localeCompare(b.name));
-const overall=two(avg(teachers.filter(t=>t.q!=null).map(t=>t.q)));
-const wide=Math.max(1,...teachers.map(t=>t.l.length));
+const DEPTS=['English','Hindi','Sanskrit','Mathematics','Science','Social Science','Computer','Physical Education','Drawing','Other'];
+const dept=n=>[[/physical|ph.?ed|^p\.?e\.?t?$|sport/i,7],[/social|^s\.?st|^ssc|hist|geo|civic|econ|politic/i,5],[/comp|ict|\bit\b|\bai\b|info/i,6],[/eng/i,0],[/hin/i,1],[/san/i,2],[/math/i,3],[/sci|phys|chem|bio/i,4],[/draw|art|paint/i,8]].find(x=>x[0].test(String(n).trim()))?.[1]??9;
+const norm=s=>String(s).trim().toLowerCase(),master=Object.fromEntries((r.teachers||[]).map(t=>[norm(t.Name),t]));
+const teachers=Object.entries(group(x=>x.Teacher)).map(([name,l])=>{const m=master[norm(name)]||{};return{name,l,role:m.Designation||'',d:dept(m.Subject||l[0].Subject),q:mq(l)}}).sort((a,b)=>a.d-b.d||a.name.localeCompare(b.name));
+const classes=RN.filter(c=>items.some(s=>s.Class==c));
+const overall=two(avg(teachers.filter(t=>t.q!=null).map(t=>t.q))),byClass=c=>two(avg(teachers.map(t=>mq(t.l.filter(x=>x.Class==c))).filter(v=>v!=null)));
 return{Results:res,
-'Teacher Performance':[['S.N','Teacher','Department',...Array.from({length:wide},(_,i)=>'Class '+(i+1)),'Overall QPI'],...teachers.map((t,i)=>[i+1,t.name,t.d,...Array.from({length:wide},(_,j)=>t.l[j]?`${t.l[j].Class} ${t.l[j].Section} ${t.l[j].Subject}: ${two(t.l[j].q)}`:''),two(t.q)]),['','All teachers combined','',...Array(wide).fill(''),overall]],
+'Teacher Performance':[['S.N','Teacher','Department',...classes.flatMap(c=>[c+' sections',c+' QPI %']),'Overall QPI %'],...teachers.map((t,i)=>[i+1,t.name,DEPTS[t.d],...classes.flatMap(c=>{const l=t.l.filter(x=>x.Class==c);return[l.map(x=>`${x.Class}-${x.Section} (${x.Subject}) ${two(x.q)}`).join('; '),two(mq(l))]}),two(t.q)]),['','All teachers combined','',...classes.flatMap(c=>['',byClass(c)]),overall]],
 'Subject QPI':[['Teacher','Class','Section','Subject','Appeared','QPI %','Finalised'],...items.map(s=>[s.Teacher,s.Class,s.Section,s.Subject,s.n,two(s.q),s.Final])],
 'Class Section QPI':[['Class','Section','QPI % (major subjects)'],...Object.values(group(x=>x.Class+x.Section)).map(l=>[l[0].Class,l[0].Section,two(mq(l.filter(x=>x.Type=='Major')))])],
-'Class QPI':[['Class','QPI % (all sections)'],...Object.entries(group(x=>x.Class)).map(([k,l])=>[k,two(mq(l.filter(x=>x.Type=='Major')))])],
+'Class QPI':[['Class','QPI % (all sections)'],...classes.map(c=>[c,two(mq(items.filter(x=>x.Class==c&&x.Type=='Major')))])],
 'Subject Wise':[['Subject','QPI %'],...Object.entries(group(x=>x.Subject)).map(([k,l])=>[k,two(mq(l))])],
-list:{teachers,overall,ses,exam}}}
-function performance({teachers,overall,ses,exam}){const per=8,tone=q=>q==null?'':q<50?'lo':q>=75?'hi':'';let last='';
-const body=teachers.map((t,i)=>{const lines=Math.ceil(t.l.length/per);return Array.from({length:lines},(_,n)=>{let row='<tr>';if(!n){row+=`<td rowspan="${lines}">${i+1}<td class="n" rowspan="${lines}"><b>${esc(t.name)}</b>`;if(t.d!=last){last=t.d;row+=`<td class="dept" rowspan="${teachers.filter(x=>x.d==t.d).reduce((a,x)=>a+Math.ceil(x.l.length/per),0)}"><span>${t.d}</span>`}}
-row+=Array.from({length:per},(_,j)=>{const x=t.l[n*per+j];return x?`<td class="${tone(x.q)}">${esc(x.Class+' '+x.Section)} <small>${esc(x.Subject.slice(0,4))}</small><br><b>${x.q==null?'-':x.q.toFixed(2)}</b>`:'<td>'}).join('');return row+(n?'':`<td rowspan="${lines}" class="${tone(t.q)}"><b>${t.q==null?'-':t.q.toFixed(2)}</b>`)}).join('')}).join('');
-view2(`<div class="page tp">${logo()}<h2>${esc(CFG.SchoolName)}</h2><h3>TEACHERS PERFORMANCE LIST (${esc(exam)}, ${esc(ses)})</h3><table><thead><tr><th>S.N<th>Teacher<th>Dept.<th colspan="${per}">Class, section, subject and QPI %<th>Overall QPI</thead><tbody>${body}<tr><th colspan="${per+3}">Overall QPI of all teachers combined<th>${overall||'-'}</tbody></table><p>Green: 75 and above. Red: below 50. Overall is the average of the class QPIs.</p><div class="sign"><b>I/c Examination</b><b>Principal</b></div></div>`,['exam_']);
+list:{teachers,classes,overall,byClass,mq,two,DEPTS,ses,exam}}}
+function performance({teachers,classes,overall,byClass,mq,two,DEPTS,ses,exam}){const tone=q=>q==null?'':q<50?'lo':q>=75?'hi':'';let last;
+const body=teachers.map((t,i)=>{let row='';if(t.d!==last){last=t.d;row=`<tr><th class="n" colspan="${classes.length+3}">${DEPTS[t.d]}`}
+return row+`<tr><td>${i+1}<td class="n"><b>${esc(t.name)}</b><br><small>${esc(t.role)}</small>`+classes.map(c=>{const l=t.l.filter(x=>x.Class==c);if(!l.length)return'<td>';const q=mq(l);return'<td>'+l.map(x=>`<div class="${tone(x.q)}">${esc(x.Class+'-'+x.Section)} <small>(${esc(x.Subject.slice(0,4))})</small> <b>${two(x.q)||'-'}</b></div>`).join('')+`<div class="cq ${tone(q)}">Class ${c}: <b>${two(q)||'-'}</b></div>`}).join('')+`<td class="${tone(t.q)}"><b>${two(t.q)||'-'}</b>`}).join('');
+view2(`<div class="page tp">${logo()}<h2>${esc(CFG.SchoolName)}</h2><h3>TEACHERS PERFORMANCE LIST (${esc(exam)}, ${esc(ses)})</h3><table><thead><tr><th>S.N<th>Teacher`+classes.map(c=>`<th>Class ${c}`).join('')+`<th>Overall QPI %</thead><tbody>${body}<tr><th colspan="2">All teachers combined`+classes.map(c=>`<th>${byClass(c)||'-'}`).join('')+`<th>${overall||'-'}</tbody></table><p>Green: 75 and above. Red: below 50. Class and overall figures are averages of the section QPIs.</p><div class="sign"><b>I/c Examination</b><b>Principal</b></div></div>`,['exam_']);
 $('report').style.setProperty('--w','281mm');$('page').textContent='@page{size:A4 landscape;margin:7mm}';$('csv').hidden=false}
 $('xview').onclick=async()=>performance((await summary()).list);
 const book=(tabs,name)=>{const w=XLSX.utils.book_new();Object.entries(tabs).forEach(([n,l])=>XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(l),n));XLSX.writeFile(w,name)};
