@@ -105,6 +105,15 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 .stu{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0;font-size:13px}.stu h3{margin:0}.tot{font-size:30px;font-weight:800;color:var(--a);border:4px solid var(--a);border-radius:50%;min-width:84px;height:84px;display:grid;place-content:center;text-align:center}.tot small{font-size:12px}
 .hrow{border-top:1px solid var(--line);padding:8px 0}.hrow>div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}#iae .hrow button{width:auto;min-height:46px;margin:0;padding:0;font-size:19px;background:var(--card);color:var(--text);border:2px solid var(--line);box-shadow:none}#iae .hrow button[aria-pressed=true]{background:var(--a);color:#fff;border-color:var(--a)}.hrow.off{opacity:.4}
 #inav{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;background:var(--card);padding:8px 0 max(8px,env(safe-area-inset-bottom))}#iae #inav button{margin:0;width:auto}
+#report .page.rc{position:relative;height:280mm;overflow:hidden;padding:26px 28px;font-size:11.5pt;line-height:1.4;font-family:Calibri,Carlito,"Segoe UI",sans-serif;color:#111}
+.rc .in{position:relative}.rc .in.spread{display:flex;flex-direction:column;justify-content:space-between}.rc .in>*{flex-shrink:0}
+.rc .wm_{position:absolute;left:50%;top:50%;width:68%;transform:translate(-50%,-50%);opacity:.08;pointer-events:none}
+.rc .bd{position:absolute;overflow:hidden;white-space:nowrap;font:700 7.5pt Arial;color:#1e3a8a;line-height:12px}.rc .bd.t,.rc .bd.b{left:6px;right:6px;height:12px}.rc .bd.t{top:3px}.rc .bd.b{bottom:3px}
+.rc .bd.l,.rc .bd.r{top:18px;bottom:18px;width:12px;writing-mode:vertical-rl}.rc .bd.l{left:3px;transform:rotate(180deg)}.rc .bd.r{right:3px}
+.rc::after{content:"";position:absolute;inset:18px;border:3px double #1e3a8a;pointer-events:none}
+#report .rc table{border-collapse:collapse;background:transparent}#report .rc td,#report .rc th{padding:3px 5px;line-height:1.35;border:1px solid #1e3a8a}#report .rc th{background:#dbe4f8;color:#0b1f55}
+#report .rc h4{margin:8px 0 5px;padding:3px;background:#1e3a8a;color:#fff;border-radius:4px;letter-spacing:.8px}#report .rc h3{color:#1e3a8a;margin:4px 0}
+.rc .rh{border-bottom:3px double #1e3a8a;padding-bottom:4px;margin-bottom:6px}.rc .rh b{color:#1e3a8a;font-family:Georgia,serif}.rc .two{margin-top:8px}.rc .sign{margin-top:34px}
 @media print{#tabs{display:none}header,main>section,#box,#splash{display:none!important}main{max-width:none;margin:0;padding:0}body{background:#fff}.scroll{overflow:visible}.page{margin:0}.page+.page{break-before:page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style id="page"></style></head><body>
 <div id="splash"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"><h2>DAV Public School, Buxar</h2><p>Marks Register</p></div>
@@ -398,7 +407,8 @@ await api('finalize',{Exam,confirm:true});data=null;$('sub').value='';$('setup')
 Object.assign(CFG,{Address:'LALGANJ, ITARHI ROAD, BUXAR (BIHAR)',Affiliation:'330195',Contact:'8789557218 (Sr. Wing), 7004181407 (Jr. Wing)',Email:'davbuxarbihar@gmail.com',Website:'http://davbuxar.com',...JSON.parse(localStorage.cfg||'{}')});
 const SUBJ=[['ENGLISH',/^eng/i],['HINDI',/^hin/i],['SANSKRIT',/^san|german|french|punjabi/i],['SOCIAL SCIENCE',/^soc/i],['MATHEMATICS',/^math/i],['SCIENCE',/^sci/i]];
 const MINOR=[['COMPUTER/ICT',/comp|ict/i],['NAITIK SHIKSHA',/naitik|moral/i],['GENERAL KNOWLEDGE',/^gk|general/i]];
-const slot=n=>/annual/i.test(n)?5:/half|mid|term.?(1|i)$/i.test(n)?2:/\b(iv|4)\b/i.test(n)?4:/\b(iii|3)\b/i.test(n)?3:/\b(ii|2)\b/i.test(n)?1:0;
+const XC=n=>[[/(first|\b1st\b).*pre.?board/i,'PB-1'],[/(second|\b2nd\b).*pre.?board/i,'PB-2'],[/(third|\b3rd\b).*pre.?board/i,'PB-3'],[/pre.?annual/i,'Pr. Anl.'],[/mid.?term|half.?yearly/i,'HY'],[/annual/i,'Annual'],[/periodic.*\b(v|5)$/i,'PPT-5'],[/periodic.*\b(iv|4)$/i,'PPT-4'],[/periodic.*\b(iii|3)$/i,'PPT-3'],[/periodic.*\b(ii|2)$/i,'PPT-2'],[/periodic.*\b(i|1)$/i,'PPT-1']].find(x=>x[0].test(String(n).trim()))?.[1]||n;
+const slot=n=>['PPT-1','PPT-2','HY','PPT-3','PPT-4','Annual'].indexOf(XC(n));
 const entry=(ex,re,adm)=>{for(const e of ex){const s=e.setups.find(s=>re.test(s.Subject));if(!s)continue;const m=e.marks.find(m=>m.Subject==s.Subject&&m.AdmNo==adm&&m.Marks!=='');if(m)return{v:m.Marks,f:+s.Full}}};
 const conv=(x,to)=>!x?null:x.v=='AB'?0:Math.round(x.v/x.f*to);
 const n0=v=>v==null?'':v,row=(a,t='td')=>'<tr>'+a.map(v=>`<${t}>${v}`).join('');
@@ -406,14 +416,15 @@ const tbl=(rows,cls='')=>`<table class="${cls}">${rows.join('')}</table>`;
 // student: every published exam in the school's statement format
 $('sexam').parentNode.hidden=true;
 $('sres').onclick=async()=>{const r=await api('st_card',{...sid(),Session:$('sses').value}),p=r.student;
-const ex=Array(6).fill().map((_,i)=>r.exams.filter(e=>slot(e.Exam)==i)),max=[20,20,50,20,20,50];
+const ex=Array(6).fill().map((_,i)=>r.exams.filter(e=>slot(e.Exam)==i)),max=[20,20,50,20,20,50],STD=['PPT-1','PPT-2','HY','PPT-3','PPT-4','Annual'],cols=['PPT-1','PPT-2','HY','PPT-3','PPT-4','PPT-5','PB-1','PB-2','PB-3','Pr. Anl.','Annual'];
+r.exams.forEach(e=>{if(!cols.includes(XC(e.Exam)))cols.push(XC(e.Exam))});const shown=cols.filter(k=>STD.includes(k)||r.exams.some(e=>XC(e.Exam)==k)),by=shown.map(k=>r.exams.filter(e=>XC(e.Exam)==k));
 const names=[...new Set(r.exams.flatMap(e=>e.setups.filter(s=>!MINOR.some(m=>m[1].test(s.Subject))).map(s=>s.Subject)))];
-const lines=names.map(n=>{const re={test:x=>x==n},c=ex.map(e=>entry(e,re,p.AdmNo));return row([esc(n),...c.map(x=>x?esc(x.v)+'/'+x.f:''),...c.map((x,i)=>n0(conv(x,max[i])))])});
+const lines=names.map(n=>{const re={test:x=>x==n},c=ex.map(e=>entry(e,re,p.AdmNo));return row([esc(n),...by.map(e=>entry(e,re,p.AdmNo)).map(x=>x?esc(x.v)+'/'+x.f:''),...c.map((x,i)=>n0(conv(x,max[i])))])});
 const minor=MINOR.map(([n,re])=>{const x=ex.map(e=>entry(e,re,p.AdmNo)).filter(Boolean).pop();return row([n,x&&x.v!='AB'?grade(x.v/x.f*100):''])});
 view2(`<div class="page rc"><div class="rh">${logo()}<div><b>DAV PUBLIC SCHOOLS</b>Managed by DAV CMC, New Delhi<br>Bihar Zone - J</div></div>${tbl([row(["School's Name",`<b>${esc(CFG.SchoolName)}</b>`]),row(['Complete Address',esc(CFG.Address)]),row(['Affiliation No.',esc(CFG.Affiliation)+' &nbsp; Contact: '+esc(CFG.Contact)]),row(['E-Mail / Website',esc(CFG.Email)+' &nbsp; '+esc(CFG.Website)])])}
 <h4>STUDENT'S PROFILE</h4><div class="prof">${tbl([row(["Student's Name",esc(p.Name),"Mother's Name",esc(p.Mother)]),row(["Father's Name",esc(p.Father),'Date of Birth',esc(dob(p.DOB))]),row(['Admission No.',esc(p.AdmNo),'Class',esc(p.Class+' - '+p.Section)]),row(['Exam. Roll No.',esc(p.RollNo),'Session',esc(p.Session)])])}<div class="ph">${r.photo?`<img src="${r.photo}" alt="">`:'PHOTO'}</div></div>
 <h4>ATTENDANCE RECORD</h4>${tbl([row(['Attendance','April','May','June','July','August','September','Total'],'th'),row(['Working Days','','','','','','','']),row(['Days Present','','','','','','',''])])}
-<h4>STATEMENT OF MARKS</h4>${tbl(['<tr><th rowspan="2">SUBJECT NAME<th colspan="6">MARKS OBTAINED (Actual)<th colspan="6">MARKS OBTAINED (Converted)',row(['PPT-1','PPT-2','HY','PPT-3','PPT-4','Annual','PPT-1 (20)','PPT-2 (20)','HY (50)','PPT-3 (20)','PPT-4 (20)','Annual (50)'],'th'),...lines])}
+<h4>STATEMENT OF MARKS</h4>${tbl(['<tr><th rowspan="2">SUBJECT NAME<th colspan="${shown.length}">MARKS OBTAINED (Actual)<th colspan="6">MARKS OBTAINED (Converted)',row([...shown.map(esc),'PPT-1 (20)','PPT-2 (20)','HY (50)','PPT-3 (20)','PPT-4 (20)','Annual (50)'],'th'),...lines])}
 <div class="two">${tbl([row(['MINOR SUBJECTS','GRADE'],'th'),...minor])}${tbl([row(["Teacher's Remark"],'th'),row(['<br><br><br>'])])}</div><div class="sign"><b>Class Teacher</b><b>I/C Examination</b><b>Principal</b></div><p><small>Note: This report card cannot be used as a marks card. It is prepared for information of marks obtained by the above student in the theory examinations.</small></p></div>`,['student'])};
 // Term results, one object per student
 function compute(r){const by=i=>[...new Set(r.setups.map(s=>s.Exam))].filter(e=>slot(e)==i).map(e=>({setups:r.setups.filter(s=>s.Exam==e),marks:r.marks.filter(m=>m.Exam==e)}));const ex=[0,1,2,3,4,5].map(by);
@@ -474,4 +485,12 @@ $('iback').onclick=()=>{dirty=false;show('pick')};
 const ib=document.createElement('button');ib.textContent='📝 Internal assessment entry (III–VII)';$('pick').append(ib);
 ib.onclick=async()=>{if(!['III','IV','V','VI','VII'].includes(auth.Class))return say('Internal assessment entry is for Classes III to VII.','warn');iaD=await api('term',{lite:true});if(!iaD.students.length)return say('No students found.','warn');iaD.students.sort((a,b)=>a.RollNo-b.RollNo);iaN=0;
 let d=[];try{d=JSON.parse(localStorage[dk()]||'[]')}catch(e){}chg=new Map(d);dirty=!!d.length;$('ih').textContent=`Internal Assessment · Class ${auth.Class} - ${auth.Section} · ${auth.Session}`;show('iae');paint();if(d.length)say('Unsaved marks from this device were restored. Tap Save to send them.','warn')};
+</script><script>
+// full-page report card: text border, watermark, fit to A4
+new MutationObserver(()=>{const pages=[...$('report').querySelectorAll('.page.rc')];if(!pages.length)return;$('page').textContent='@page{size:A4;margin:7mm}';$('report').style.setProperty('--w','194mm');
+const text='DAV Public Schools &nbsp; '.repeat(14),mark=$('splash').querySelector('img').src;
+pages.forEach(p=>{const box=document.createElement('div');box.className='in';box.append(...p.childNodes);
+p.innerHTML=`<img class="wm_" src="${mark}" alt="">`+['t','b','l','r'].map(s=>`<div class="bd ${s}">${text}</div>`).join('');p.append(box);
+const room=box.parentNode.clientHeight-52,wide=box.clientWidth,need=Math.max(wide,...[...box.querySelectorAll('table')].map(t=>t.offsetWidth)),z=Math.min(1,room/box.offsetHeight,wide/need);
+if(z<1)box.style.zoom=z;else{box.style.height=room+'px';box.classList.add('spread')}})}).observe($('report'),{childList:true});
 </script></body></html>
