@@ -93,6 +93,12 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 @media(prefers-reduced-motion:reduce){body,header{animation:none!important}}
 #report.bw .page,#report.bw .page *{color:#000!important;background:#fff!important;border-color:#000!important}#report.bw img{filter:grayscale(1)}
 #report .tp td{vertical-align:top;font-size:9pt}#report .tp div{white-space:nowrap;padding:0 2px}#report .tp div.lo{background:#fecaca}#report .tp div.hi{background:#bbf7d0}#report .tp div.cq{border-top:1px solid #000;font-weight:700}#report .tp th.n{text-align:left}
+#msg{white-space:pre-line}
+.band{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,var(--ink),var(--a));color:#fff;border-radius:10px;padding:8px 14px}.band div{flex:1}.band img{width:60px;background:#fff;border-radius:50%;padding:3px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.tiles>div{border:2px solid var(--a);border-radius:10px;padding:5px;font-size:9pt}.tiles b{display:block;font-size:15pt;color:var(--ink)}
+#report .tp thead th{background:var(--ink);color:#fff}#report .tp tbody tr:not(.dh,.all):nth-child(even){background:#f4f6fc}#report .tp tr.dh th{text-align:left;color:#fff;background:#475569;padding-left:8px;letter-spacing:1px}#report .tp .all th{background:#fde68a}
+#report .tp .d0{--c:#2563eb}#report .tp .d1{--c:#ea580c}#report .tp .d2{--c:#a16207}#report .tp .d3{--c:#7c3aed}#report .tp .d4{--c:#059669}#report .tp .d5{--c:#be123c}#report .tp .d6{--c:#0e7490}#report .tp tr.dh th{background:var(--c,#475569)}
+.pill{display:inline-block;border-radius:10px;padding:0 6px;font-weight:800}.pill.hi,.meter .hi{background:#bbf7d0}.pill.mid,.meter .mid{background:#fde68a}.pill.lo,.meter .lo{background:#fecaca}.meter{height:6px;background:#e5e7eb;border-radius:3px;margin-top:3px}.meter i{display:block;height:100%;border-radius:3px;filter:saturate(2) brightness(.85)}
 @media print{#tabs{display:none}header,main>section,#box,#splash{display:none!important}main{max-width:none;margin:0;padding:0}body{background:#fff}.scroll{overflow:visible}.page{margin:0}.page+.page{break-before:page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style id="page"></style></head><body>
 <div id="splash"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"><h2>DAV Public School, Buxar</h2><p>Marks Register</p></div>
@@ -121,7 +127,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-const API='https://script.google.com/macros/s/AKfycbxPjFxpbJF5tWfe8aZcUKk-kwezb_CsQFWfFIANoEedL5_F0Olrxp0YAW0vVHI5jpkgSQ/exec';
+const API='https://script.google.com/macros/s/AKfycbz4bDUC-kuUmq3bRpbZteg9wJG__U08MKaQmsvx0P0MyX0YlfKBfFxheLwvvjt3CC1PvQ/exec';
 const CFG={SchoolName:'DAV Public School, Lalganj, Buxar',ReportName:'DAV PUBLIC SCHOOL, BUXAR',ZoneName:'DAV PUBLIC SCHOOLS, BIHAR ZONE'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let auth,meta,data,dirty=false;
@@ -321,10 +327,13 @@ return{Results:res,
 'Class QPI':[['Class','QPI % (all sections)'],...classes.map(c=>[c,two(mq(items.filter(x=>x.Class==c&&x.Type=='Major')))])],
 'Subject Wise':[['Subject','QPI %'],...Object.entries(group(x=>x.Subject)).map(([k,l])=>[k,two(mq(l))])],
 list:{teachers,classes,overall,byClass,mq,two,DEPTS,ses,exam}}}
-function performance({teachers,classes,overall,byClass,mq,two,DEPTS,ses,exam}){const tone=q=>q==null?'':q<50?'lo':q>=75?'hi':'';let last;
-const body=teachers.map((t,i)=>{let row='';if(t.d!==last){last=t.d;row=`<tr><th class="n" colspan="${classes.length+3}">${DEPTS[t.d]}`}
-return row+`<tr><td>${i+1}<td class="n"><b>${esc(t.name)}</b><br><small>${esc(t.role)}</small>`+classes.map(c=>{const l=t.l.filter(x=>x.Class==c);if(!l.length)return'<td>';const q=mq(l);return'<td>'+l.map(x=>`<div class="${tone(x.q)}">${esc(x.Class+'-'+x.Section)} <small>(${esc(x.Subject.slice(0,4))})</small> <b>${two(x.q)||'-'}</b></div>`).join('')+`<div class="cq ${tone(q)}">Class ${c}: <b>${two(q)||'-'}</b></div>`}).join('')+`<td class="${tone(t.q)}"><b>${two(t.q)||'-'}</b>`}).join('');
-view2(`<div class="page tp">${logo()}<h2>${esc(CFG.SchoolName)}</h2><h3>TEACHERS PERFORMANCE LIST (${esc(exam)}, ${esc(ses)})</h3><table><thead><tr><th>S.N<th>Teacher`+classes.map(c=>`<th>Class ${c}`).join('')+`<th>Overall QPI %</thead><tbody>${body}<tr><th colspan="2">All teachers combined`+classes.map(c=>`<th>${byClass(c)||'-'}`).join('')+`<th>${overall||'-'}</tbody></table><p>Green: 75 and above. Red: below 50. Class and overall figures are averages of the section QPIs.</p><div class="sign"><b>I/c Examination</b><b>Principal</b></div></div>`,['exam_']);
+function performance({teachers,classes,overall,byClass,mq,two,DEPTS,ses,exam}){const tone=q=>q==null?'':q<50?'lo':q>=75?'hi':'mid';let last;
+const ranked=teachers.filter(t=>t.q!=null).sort((x,y)=>y.q-x.q),best=classes.filter(c=>byClass(c)).sort((x,y)=>byClass(y)-byClass(x))[0];
+const tile=(v,t)=>`<div><b>${esc(v)}</b>${esc(t)}</div>`,badge=q=>`<span class="pill ${tone(q)}">${two(q)||'-'}</span>`;
+const body=teachers.map((t,i)=>{let row='';if(t.d!==last){last=t.d;row=`<tr class="dh d${t.d}"><th colspan="${classes.length+3}">${DEPTS[t.d]}`}
+const rank=ranked.indexOf(t);
+return row+`<tr><td>${i+1}<td class="n"><b>${esc(t.name)}</b> ${['🥇','🥈','🥉'][rank]||''}<br><small>${esc(t.role)}</small>`+classes.map(c=>{const l=t.l.filter(x=>x.Class==c);if(!l.length)return'<td>';return'<td>'+l.map(x=>`<div>${esc(x.Section)} <small>${esc(x.Subject.slice(0,4))}</small> ${badge(x.q)}</div>`).join('')+`<div class="cq">${esc(c)}: ${badge(mq(l))}</div>`}).join('')+`<td>${badge(t.q)}<div class="meter"><i class="${tone(t.q)}" style="width:${t.q||0}%"></i></div>`}).join('');
+view2(`<div class="page tp"><div class="band">${logo()}<div><h2>${esc(CFG.SchoolName)}</h2><h3>TEACHERS PERFORMANCE LIST</h3>${esc(exam)}, ${esc(ses)}</div></div><div class="tiles">${tile(teachers.length,'Teachers')}${tile(overall||'-','Overall QPI %')}${tile(best?best+' ('+byClass(best)+')':'-','Best class')}${tile(ranked[0]?ranked[0].name:'-','Top teacher')}</div><table><thead><tr><th>S.N<th>Teacher`+classes.map(c=>`<th>Class ${c}`).join('')+`<th>Overall</thead><tbody>${body}<tr class="all"><th colspan="2">All teachers combined`+classes.map(c=>`<th>${byClass(c)||'-'}`).join('')+`<th>${overall||'-'}</tbody></table><p><span class="pill hi">75 and above</span> <span class="pill mid">50 to 74.99</span> <span class="pill lo">Below 50</span></p><div class="sign"><b>I/c Examination</b><b>Principal</b></div></div>`,['exam_']);
 $('report').style.setProperty('--w','281mm');$('page').textContent='@page{size:A4 landscape;margin:7mm}';$('csv').hidden=false}
 $('xview').onclick=async()=>performance((await summary()).list);
 const book=(tabs,name)=>{const w=XLSX.utils.book_new();Object.entries(tabs).forEach(([n,l])=>XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(l),n));XLSX.writeFile(w,name)};
@@ -364,4 +373,19 @@ $('sheet').addEventListener('input',keep);$('sheet').addEventListener('click',ke
 new MutationObserver(async()=>{const k=dkey();let d;try{d=JSON.parse(localStorage[k]||'null')}catch(e){}if(!d)return;const now=vals();if(data.setup.Final=='YES'||Object.keys(now).every(x=>(d[x]||'')==now[x]))return localStorage.removeItem(k);if(await say('Unsaved marks were found on this device. Restore them?','warn',true)){boxes().forEach(b=>{const v=d[b.dataset.a+'|'+b.dataset.c];if(v!==undefined)b.value=v});dirty=true}else localStorage.removeItem(k)}).observe($('sheet'),{childList:true});
 // background refresh every 5 minutes
 setInterval(async()=>{if(document.hidden)return;loadCfg();try{if(!logged())return;for(const id of['pick','exam_','admin_'])if(!$(id).hidden)await dashboard($('dash_'+id));if(!$('entry').hidden&&!dirty&&document.activeElement.tagName!='INPUT'){const r=await quiet('load',key());if(!dirty&&JSON.stringify(r)!=JSON.stringify(data)){data=r;draw()}}}catch(e){}},300000);
+</script><script>
+// teacher add / import for Examination and Admin
+const TC=['Name','Designation','Type','Subject','Mobile','Email','ClassTeacherOf'];
+['exam_','admin_'].forEach(id=>{const d=document.createElement('details');d.innerHTML='<summary>👩‍🏫 Add or import teachers</summary><div class="grid">'+TC.map(c=>`<label>${c=='Subject'?'Subject / Department':c=='ClassTeacherOf'?'Class teacher of':c}<input data-t_="${c}"></label>`).join('')+'</div><button class="tsave">Save teacher</button><label>Import from Excel or CSV<input class="tfile" type="file" accept=".xlsx,.xls,.csv"></label><button class="timp">Import teachers</button><button class="ttpl">Download template</button>';$(id).append(d);
+const send=async list=>{const r=await api('teachers',{list});say(`${r.added} teachers added, ${r.updated} updated.`)};
+d.querySelector('.tsave').onclick=async()=>{const i=[...d.querySelectorAll('[data-t_]')],t=Object.fromEntries(i.map(e=>[e.dataset.t_,e.value.trim()]));if(!t.Name)return say('Enter the teacher’s name.','warn');await send([t]);i.forEach(e=>e.value='')};
+d.querySelector('.timp').onclick=async()=>{const f=d.querySelector('.tfile').files[0];if(!f)return say('Choose a file first.','warn');let l;try{l=(await readRows(f,'Teachers')).filter(r=>r.Name)}catch(e){return say(e.message,'err')}if(!l.length)return say('No rows with a Name column were found.','err');if(await say(`Import ${l.length} teachers?`,'warn',true))await send(l)};
+d.querySelector('.ttpl').onclick=()=>template('teachers.xlsx','Teachers',[TC])});
+// class teacher: finalise every subject of one exam
+const fb=document.createElement('button');fb.className='red';fb.textContent='🔒 Finalise all subjects';$('pick').append(fb);
+fb.onclick=async()=>{const Exam=$('exam').value;if(!Exam)return say('Choose the exam at the top first.','warn');const r=await api('finalize',{Exam});
+const ready=r.list.filter(x=>x.done&&!x.locked);if(!ready.length)return say('There are no unlocked subjects with marks for this exam.','warn');
+const lines=r.list.map(x=>`${x.Subject}: ${x.done}/${r.total}${x.locked?' (locked)':x.done?'':' (no marks, stays open)'}`).join('\n');
+if(!await say(`Marks entered for ${Exam}:\n${lines}\n\nLock ${ready.length} subjects? Blank marks cannot be added later.`,'warn',true))return;
+await api('finalize',{Exam,confirm:true});data=null;$('sub').value='';$('setup').hidden=true;$('note').textContent='';say('All subjects with marks are now locked.')};
 </script></body></html>
