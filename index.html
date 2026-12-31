@@ -116,6 +116,18 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 .rc .rh{border-bottom:3px double #1e3a8a;padding-bottom:4px;margin-bottom:6px}.rc .rh b{color:#1e3a8a;font-family:Georgia,serif}.rc .two{margin-top:8px}.rc .sign{margin-top:34px}
 .red_{display:block;background:#fecaca;color:#b91c1c;font-weight:800}#report td.fail{color:#b91c1c}.ar{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}#pick .ar input{width:90px;text-align:center}
 #report .rc table.att_ td,#report .rc table.att_ th{font-size:9pt;padding:3px 1px}
+.hero{display:flex;align-items:center;gap:14px;color:#fff;border-radius:16px;padding:10px 18px;background:linear-gradient(115deg,#1e1b4b,#4338ca 45%,#db2777 80%,#f59e0b)}.hero>div{flex:1;text-align:center}.hero img{width:70px;height:70px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}#report .hero h2{margin:0;font:800 20pt Georgia,serif}#report .hero h3{margin:2px;color:#fde68a;letter-spacing:3px}.hero.slim{padding:4px;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:170px 1fr 230px;gap:12px;align-items:center;margin:10px 0}
+.ring{width:var(--s);height:var(--s);margin:auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from -90deg,#ef4444,#f59e0b,#22c55e calc(var(--p)*1%),#e5e7eb 0)}.ring>div{width:76%;height:76%;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center;color:#1e1b4b}.ring b{font-size:calc(var(--s)*.2)}.ring small{font-size:8pt}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;text-align:center}.pod small{display:block;color:#475569}.medal{font-size:28pt}.step{margin-top:4px;border-radius:12px 12px 0 0;color:#fff;font:800 18pt system-ui;display:grid;place-items:center}.p0 .step{height:70px;background:linear-gradient(#f59e0b,#b45309)}.p1 .step{height:52px;background:linear-gradient(#94a3b8,#475569)}.p2 .step{height:40px;background:linear-gradient(#d97757,#9a3412)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stats>div{color:#fff;border-radius:12px;padding:6px;text-align:center;font-size:9pt}.stats b{display:block;font-size:22pt}.s1{background:#4338ca}.s2{background:#15803d}.s3{background:#b45309}.s4{background:#b91c1c}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{border:1px solid #c7d2fe;border-radius:14px;padding:8px 12px;background:#f8faff}#report .panel h4{margin:0 0 6px;color:#312e81}
+.hb{display:grid;grid-template-columns:120px 1fr 40px;gap:6px;align-items:center;text-align:left;font-size:9pt;margin:3px 0}.hb>div{height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden}.hb i{display:block;height:100%;border-radius:6px}
+.no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:800}#report .tp .ring b{font-size:9pt}#report .tp thead th{background:#312e81}#report .tp tr.dh th{color:#fff;text-align:left}
+@media screen{.hb i{animation:grow 1s both}.pod{animation:pop .7s both}.ring{animation:pop .8s both}}
+#report .fol{font-size:9.5pt;text-align:center}#report .fol h2{margin:0;font-size:17pt;border:1px solid #000}.fol .sub{border:1px solid #000;border-top:0;font-size:11pt}
+#report .fol table{width:100%;border-collapse:collapse}#report .fol td,#report .fol th{border:1px solid #000;background:#fff;color:#000;height:6mm;padding:0 2px;line-height:1.1}#report .fol .info th,#report .fol th.bar_{background:#000;color:#fff}#report .fol .info{margin:2px 0}#report .fol .info th{width:20%}#report .fol th.nm{width:30%}#report .fol td.n{text-align:left;white-space:nowrap}
+#report .fol th.r{text-align:right;font-weight:400;font-style:italic}#report .fol tr.tall td,#report .fol tr.tall th{height:8mm}
 @media print{#tabs{display:none}header,main>section,#box,#splash{display:none!important}main{max-width:none;margin:0;padding:0}body{background:#fff}.scroll{overflow:visible}.page{margin:0}.page+.page{break-before:page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style id="page"></style></head><body>
 <div id="splash"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"><h2>DAV Public School, Buxar</h2><p>Marks Register</p></div>
@@ -144,7 +156,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-const API='https://script.google.com/macros/s/AKfycbxAa4ChC7h6FCxvI4VsXqMNUz0i4ywV3dInRix7ocNz9A1IU7HdUY00lSEi85mymEU0Uw/exec';
+const API='https://script.google.com/macros/s/AKfycbxwHCLnRNFOQWmKNUS4WtEGmEz9Cib5edBRl2OyhQp-oRnTQoLxaBAe_8qgScplYPS5VA/exec';
 const CFG={SchoolName:'DAV Public School, Lalganj, Buxar',ReportName:'DAV PUBLIC SCHOOL, BUXAR',ZoneName:'DAV PUBLIC SCHOOLS, BIHAR ZONE'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let auth,meta,data,dirty=false;
@@ -345,13 +357,20 @@ return{Results:res,
 'Class QPI':[['Class','QPI % (all sections)'],...classes.map(c=>[c,two(mq(items.filter(x=>x.Class==c&&x.Type=='Major')))])],
 'Subject Wise':[['Subject','QPI %'],...Object.entries(group(x=>x.Subject)).map(([k,l])=>[k,two(mq(l))])],
 list:{teachers,classes,overall,byClass,mq,two,DEPTS,ses,exam}}}
-function performance({teachers,classes,overall,byClass,mq,two,DEPTS,ses,exam}){const tone=q=>q==null?'':q<50?'lo':q>=75?'hi':'mid';let last;
-const ranked=teachers.filter(t=>t.q!=null).sort((x,y)=>y.q-x.q),best=classes.filter(c=>byClass(c)).sort((x,y)=>byClass(y)-byClass(x))[0];
-const tile=(v,t)=>`<div><b>${esc(v)}</b>${esc(t)}</div>`,badge=q=>`<span class="pill ${tone(q)}">${two(q)||'-'}</span>`;
-const body=teachers.map((t,i)=>{let row='';if(t.d!==last){last=t.d;row=`<tr class="dh d${t.d}"><th colspan="${classes.length+3}">${DEPTS[t.d]}`}
+function performance({teachers,classes,overall,byClass,mq,two,DEPTS,ses,exam}){const tone=q=>q==null?'':q<50?'lo':q>=75?'hi':'mid';
+const CL=['#2563eb','#ea580c','#a16207','#7c3aed','#059669','#be123c','#0e7490','#65a30d','#db2777','#475569'];
+const ranked=teachers.filter(t=>t.q!=null).sort((x,y)=>y.q-x.q),mean=l=>l.length?l.reduce((n,v)=>n+v,0)/l.length:null;
+const badge=q=>`<span class="pill ${tone(q)}">${two(q)||'-'}</span>`,ring=(q,size,label)=>`<div class="ring" style="--p:${q||0};--s:${size}px"><div><b>${q==null||q===''?'-':(+q).toFixed(1)}</b><small>${label}</small></div></div>`;
+const bars=list=>list.filter(x=>x[1]!=null).map(([n,v,col],i)=>`<div class="hb"><span>${esc(n)}</span><div><i style="width:${v}%;background:${col};animation-delay:${i*.06}s"></i></div><b>${v.toFixed(1)}</b></div>`).join('');
+const podium=[1,0,2].map(i=>{const t=ranked[i];return t?`<div class="pod p${i}"><div class="medal">${['🥇','🥈','🥉'][i]}</div><b>${esc(t.name)}</b><small>${DEPTS[t.d]}</small><div class="step">${two(t.q)}</div></div>`:'<div></div>'}).join('');
+const count=k=>ranked.filter(t=>tone(t.q)==k).length;
+let last;const body=teachers.map((t,i)=>{let row='';if(t.d!==last){last=t.d;row=`<tr class="dh"><th colspan="${classes.length+3}" style="background:${CL[t.d]}">${DEPTS[t.d]}`}
 const rank=ranked.indexOf(t);
-return row+`<tr><td>${i+1}<td class="n"><b>${esc(t.name)}</b> ${['🥇','🥈','🥉'][rank]||''}<br><small>${esc(t.role)}</small>`+classes.map(c=>{const l=t.l.filter(x=>x.Class==c);if(!l.length)return'<td>';return'<td>'+l.map(x=>`<div>${esc(x.Section)} <small>${esc(x.Subject.slice(0,4))}</small> ${badge(x.q)}</div>`).join('')+`<div class="cq">${esc(c)}: ${badge(mq(l))}</div>`}).join('')+`<td>${badge(t.q)}<div class="meter"><i class="${tone(t.q)}" style="width:${t.q||0}%"></i></div>`}).join('');
-view2(`<div class="page tp"><div class="band">${logo()}<div><h2>${esc(CFG.SchoolName)}</h2><h3>TEACHERS PERFORMANCE LIST</h3>${esc(exam)}, ${esc(ses)}</div></div><div class="tiles">${tile(teachers.length,'Teachers')}${tile(overall||'-','Overall QPI %')}${tile(best?best+' ('+byClass(best)+')':'-','Best class')}${tile(ranked[0]?ranked[0].name:'-','Top teacher')}</div><table><thead><tr><th>S.N<th>Teacher`+classes.map(c=>`<th>Class ${c}`).join('')+`<th>Overall</thead><tbody>${body}<tr class="all"><th colspan="2">All teachers combined`+classes.map(c=>`<th>${byClass(c)||'-'}`).join('')+`<th>${overall||'-'}</tbody></table><p><span class="pill hi">75 and above</span> <span class="pill mid">50 to 74.99</span> <span class="pill lo">Below 50</span></p><div class="sign"><b>I/c Examination</b><b>Principal</b></div></div>`,['exam_']);
+return row+`<tr><td><span class="no" style="background:${CL[t.d]}">${i+1}</span><td class="n"><b>${esc(t.name)}</b><br><small>${esc(t.role)}${rank>=0?' · Rank '+(rank+1):''}</small>`+classes.map(c=>{const l=t.l.filter(x=>x.Class==c);return l.length?'<td>'+l.map(x=>`<div>${esc(x.Section)} <small>${esc(x.Subject.slice(0,4))}</small> ${badge(x.q)}</div>`).join('')+`<div class="cq">${c}: ${badge(mq(l))}</div>`:'<td>'}).join('')+`<td>${ring(t.q,54,'')}`}).join('');
+view2(`<div class="page tp"><div class="hero">${logo()}<div><h2>${esc(CFG.SchoolName)}</h2><h3>★ TEACHERS PERFORMANCE DASHBOARD ★</h3><span>${esc(exam)} · Session ${esc(ses)}</span></div></div>
+<div class="kpis">${ring(overall?+overall:null,150,'Overall QPI %')}<div class="podium">${podium}</div><div class="stats"><div class="s1"><b>${teachers.length}</b>Teachers</div><div class="s2"><b>${count('hi')}</b>75 and above</div><div class="s3"><b>${count('mid')}</b>50 to 74.99</div><div class="s4"><b>${count('lo')}</b>Below 50</div></div></div>
+<div class="charts"><div class="panel"><h4>📊 Class-wise QPI</h4>${bars(classes.map((c,i)=>['Class '+c,byClass(c)?+byClass(c):null,CL[i%10]]))}</div><div class="panel"><h4>🏫 Department-wise QPI</h4>${bars(DEPTS.map((n,i)=>[n,mean(ranked.filter(t=>t.d==i).map(t=>t.q)),CL[i]]))}</div></div></div>
+<div class="page tp"><div class="hero slim"><div><h3>Teacher-wise and class-wise detail · ${esc(exam)} · ${esc(ses)}</h3></div></div><table><thead><tr><th>S.N<th>Teacher`+classes.map(c=>`<th>Class ${c}`).join('')+`<th>Overall</thead><tbody>${body}<tr class="all"><th colspan="2">🏆 All teachers combined`+classes.map(c=>`<th>${byClass(c)||'-'}`).join('')+`<th>${overall||'-'}</tbody></table><p><span class="pill hi">75 and above</span> <span class="pill mid">50 to 74.99</span> <span class="pill lo">Below 50</span> · Figures are averages of section QPIs.</p><div class="sign"><b>I/c Examination</b><b>Principal</b></div></div>`,['exam_']);
 $('report').style.setProperty('--w','281mm');$('page').textContent='@page{size:A4 landscape;margin:7mm}';$('csv').hidden=false}
 $('xview').onclick=async()=>performance((await summary()).list);
 const book=(tabs,name)=>{const w=XLSX.utils.book_new();Object.entries(tabs).forEach(([n,l])=>XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(l),n));XLSX.writeFile(w,name)};
@@ -521,4 +540,32 @@ const w=XLSX.utils.book_new(),add=(n,l)=>XLSX.utils.book_append_sheet(w,XLSX.uti
 add('Sample (not imported)',[head,['WORKING DAYS','',24,22,12,26,24,23,20,24,22,23,22,20],['1001','Sample Student',22,20,11,25,21,22,18,23,20,21,21,19]]);XLSX.writeFile(w,'attendance_template.xlsx')};
 q_('.imp').onclick=async()=>{const f=q_('.f').files[0];if(!f)return say('Choose a file first.','warn');let l;try{l=await readRows(f,'Attendance')}catch(e){return say(e.message,'err')}const wk=l.find(x=>/^working/i.test(x.AdmNo));if(!wk)return say('The file needs a WORKING DAYS row.','err');
 const list=l.filter(x=>x!==wk&&x.AdmNo).flatMap(x=>MON.filter(m=>x[m]!==''&&x[m]!=null&&wk[m]!=='').map(m=>({AdmNo:x.AdmNo,Month:m,Working:wk[m],Present:x[m]})));await send(list);clearAtt()};
+</script><script>
+$('rtype').insertAdjacentHTML('beforeend','<option value="folio">Blank award list (III-XII)</option><option value="folsci">Blank award list: IX-X Science</option>');
+$('dates').insertAdjacentHTML('beforebegin','<div id="fopt" class="grid" hidden><label class="fs">Subject<select id="fsub"></select></label><label>Subject teacher (optional)<input id="ftea"></label><label>Student names<select id="fname"><option value="">Leave blank</option><option value="1">Print names</option></select></label></div>');
+const isFol=()=>$('rtype').value.startsWith('fol');
+const folTidy=()=>{$('fopt').hidden=!isFol();if(!isFol())return;$('dates').hidden=$('admit').hidden=$('topt').hidden=true;$('fopt').querySelector('.fs').hidden=$('rtype').value=='folsci';
+const c=who().Class;$('fsub').innerHTML='<option value="*">All subjects</option>'+(SUBS[c]||[]).map(s=>`<option>${esc(s)}</option>`).join('')};
+['rtype','cls'].forEach(i=>$(i).addEventListener('change',folTidy));['rep','xrep'].forEach(i=>$(i).addEventListener('click',folTidy));
+const prevPub=$('pub').onclick;
+$('pub').onclick=async()=>{if(!isFol())return prevPub();const c=who(),sci=$('rtype').value=='folsci';
+if(!c.Class||!c.Session||!c.PIN)return say('Choose class and session and enter the class PIN.','warn');
+if(sci&&!['IX','X'].includes(c.Class))return say('The Science award list is for Classes IX and X.','warn');
+if(['I','II'].includes(c.Class))return say('Award lists are for Classes III to XII.','warn');
+const r=await api('list',c);if(!r.students.length)return say('No students found.','warn');
+r.students.sort((a,b)=>String(a.RollNo).localeCompare(String(b.RollNo),undefined,{numeric:true}));
+const subjects=sci?['Science']:$('fsub').value=='*'?(SUBS[c.Class]||[]):[$('fsub').value];if(!subjects.length)return say('No subjects are listed for this class.','warn');
+home=logged()?[role=='exam'?'exam_':'pick','reports']:['login','reports'];
+const names=$('fname').value,cells=n=>'<td>'.repeat(n),cs=`${esc(c.Class)} - ${esc(c.Section)}`,cols=sci?16:8;
+const page=(subject,list,start,last)=>{const top=`<h2>${esc(CFG.SchoolName.toUpperCase())}</h2><div class="sub">Academic / School Examination Records</div><table class="info"><tr><th>SUBJECT TEACHER →<td>${esc($('ftea').value)}<th>SESSION<td>${esc(c.Session)}<tr><th>SUBJECT →<td>${esc(subject)}<th>CLASS &amp; SEC<td>${cs}</table>`;
+const exams=sci?['PT-I','PT-II','HY','HY (IA)','PT-III','PT-IV','Annual','Anl (IA)']:['PPT-01','PPT-02','H Y','IA','PPT-03','PPT-04','ANL.','IA'],w=sci?2:1;
+const terms=`<th colspan="${4*w}">TERM-I<th colspan="${4*w}">TERM-II`,ex=exams.map(e=>`<th colspan="${w}">${e}`).join('');
+const head=sci?`<tr><th rowspan="4">S/N<th rowspan="4">Adm. No.<th rowspan="4" class="nm">Name of Students<th rowspan="2">Roll No${terms}<tr>${ex}<tr><th>Subject${cells(cols)}<tr><th>MM →${cells(cols)}`:`<tr><th rowspan="3">Sr. No.<th rowspan="3">Adm. No<th rowspan="3" class="nm">Student's Name ↓<br>Full marks →<th rowspan="3">Exam Roll No.${terms}<tr>${ex}<tr>${cells(cols)}`;
+const rows=list.map((s,i)=>`<tr><td>${String(start+i+1).padStart(2,'0')}<td>${esc(s.AdmNo)}<td class="n">${names?esc(s.Name):''}<td>${esc(sci?s.RollNo:s.ExamRoll||s.RollNo)}${cells(cols)}`).join('');
+const line=(t,tall)=>`<tr class="${tall?'tall':''}"><th colspan="4" class="r">${t}${cells(cols)}`,bar=t=>`<tr><th class="bar_" colspan="${cols+4}">${t}`;
+const summary=bar(sci?'Total No. of Students':'Student Count')+(sci?['Registered','Appeared','Absent/TC','Passed','Failed']:['Total Registered','Total Appeared','Total Pass','Total Fail','Total AB']).map(t=>line(t)).join('')+bar('Result Summary')+['Pass Percentage →','Class Subject Average →','Class Subject Average Percentage →'].map(t=>line(t)).join('')+["Evaluator's Signature →",'Rechecker / Verifier Signature →','I/C Examination Signature →','Principal Signature →'].map(t=>line(t,1)).join('');
+return`<div class="page fol"><div class="fit">${top}<table><thead>${head}</thead><tbody>${rows}${last?`<tr><td colspan="${cols+4}">${summary}`:''}</tbody></table></div></div>`};
+const html=subjects.map(subject=>{const n=r.students.length,k=n<=18?n:Math.min(n,Math.max(Math.min(n,38),Math.ceil((n+15)/2)));const parts=n<=18?[[r.students,0]]:[[r.students.slice(0,k),0],[r.students.slice(k),k]];return parts.map(([l,i],j)=>page(subject,l,i,j==parts.length-1)).join('')}).join('');
+view2(html,home);$('report').style.setProperty('--w','194mm');$('page').textContent='@page{size:A4 portrait;margin:7mm}';$('tip').textContent='Print on A4 portrait, scale 100%. Each subject takes at most 2 pages.';
+$('report').querySelectorAll('.fol .fit').forEach(f=>{const z=Math.min(1,1040/f.offsetHeight);if(z<1)f.style.zoom=z})};
 </script></body></html>
