@@ -126,7 +126,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:800}#report .tp .ring b{font-size:9pt}#report .tp thead th{background:#312e81}#report .tp tr.dh th{color:#fff;text-align:left}
 @media screen{.hb i{animation:grow 1s both}.pod{animation:pop .7s both}.ring{animation:pop .8s both}}
 #report .fol{font-size:9.5pt;text-align:center}#report .fol h2{margin:0;font-size:17pt;border:1px solid #000}.fol .sub{border:1px solid #000;border-top:0;font-size:11pt}
-#report .fol table{width:100%;border-collapse:collapse}#report .fol td,#report .fol th{border:1px solid #000;background:#fff;color:#000;height:6mm;padding:0 2px;line-height:1.1}#report .fol .info th,#report .fol th.bar_{background:#000;color:#fff}#report .fol .info{margin:2px 0}#report .fol .info th{width:20%}#report .fol th.nm{width:30%}#report .fol td.n{text-align:left;white-space:nowrap}
+#report .fol table{width:100%;border-collapse:collapse}#report .fol td,#report .fol th{border:1px solid #000;background:#fff;color:#000;height:6mm;padding:0 2px;line-height:1.1}#report .fol .finfo th,#report .fol th.bar_{background:#000;color:#fff}#report .fol .finfo{margin:2px 0}#report .fol .finfo th{width:20%}#report .fol th.nm{width:30%}#report .fol td.n{text-align:left;white-space:nowrap}
 #report .fol th.r{text-align:right;font-weight:400;font-style:italic}#report .fol tr.tall td,#report .fol tr.tall th{height:8mm}
 @media print{#tabs{display:none}header,main>section,#box,#splash{display:none!important}main{max-width:none;margin:0;padding:0}body{background:#fff}.scroll{overflow:visible}.page{margin:0}.page+.page{break-before:page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style id="page"></style></head><body>
@@ -557,15 +557,18 @@ r.students.sort((a,b)=>String(a.RollNo).localeCompare(String(b.RollNo),undefined
 const subjects=sci?['Science']:$('fsub').value=='*'?(SUBS[c.Class]||[]):[$('fsub').value];if(!subjects.length)return say('No subjects are listed for this class.','warn');
 home=logged()?[role=='exam'?'exam_':'pick','reports']:['login','reports'];
 const names=$('fname').value,cells=n=>'<td>'.repeat(n),cs=`${esc(c.Class)} - ${esc(c.Section)}`,cols=sci?16:8;
-const page=(subject,list,start,last)=>{const top=`<h2>${esc(CFG.SchoolName.toUpperCase())}</h2><div class="sub">Academic / School Examination Records</div><table class="info"><tr><th>SUBJECT TEACHER →<td>${esc($('ftea').value)}<th>SESSION<td>${esc(c.Session)}<tr><th>SUBJECT →<td>${esc(subject)}<th>CLASS &amp; SEC<td>${cs}</table>`;
+const page=(subject,list,start,last)=>{const top=`<h2>${esc(CFG.SchoolName.toUpperCase())}</h2><div class="sub">Academic / School Examination Records</div><table class="finfo"><tr><th>SUBJECT TEACHER →<td>${esc($('ftea').value)}<th>SESSION<td>${esc(c.Session)}<tr><th>SUBJECT →<td>${esc(subject)}<th>CLASS &amp; SEC<td>${cs}</table>`;
 const exams=sci?['PT-I','PT-II','HY','HY (IA)','PT-III','PT-IV','Annual','Anl (IA)']:['PPT-01','PPT-02','H Y','IA','PPT-03','PPT-04','ANL.','IA'],w=sci?2:1;
 const terms=`<th colspan="${4*w}">TERM-I<th colspan="${4*w}">TERM-II`,ex=exams.map(e=>`<th colspan="${w}">${e}`).join('');
 const head=sci?`<tr><th rowspan="4">S/N<th rowspan="4">Adm. No.<th rowspan="4" class="nm">Name of Students<th rowspan="2">Roll No${terms}<tr>${ex}<tr><th>Subject${cells(cols)}<tr><th>MM →${cells(cols)}`:`<tr><th rowspan="3">Sr. No.<th rowspan="3">Adm. No<th rowspan="3" class="nm">Student's Name ↓<br>Full marks →<th rowspan="3">Exam Roll No.${terms}<tr>${ex}<tr>${cells(cols)}`;
-const rows=list.map((s,i)=>`<tr><td>${String(start+i+1).padStart(2,'0')}<td>${esc(s.AdmNo)}<td class="n">${names?esc(s.Name):''}<td>${esc(sci?s.RollNo:s.ExamRoll||s.RollNo)}${cells(cols)}`).join('');
+const rows=list.map((s,i)=>`<tr class="st"><td>${String(start+i+1).padStart(2,'0')}<td>${esc(s.AdmNo)}<td class="n">${names?esc(s.Name):''}<td>${esc(sci?s.RollNo:s.ExamRoll||s.RollNo)}${cells(cols)}`).join('');
 const line=(t,tall)=>`<tr class="${tall?'tall':''}"><th colspan="4" class="r">${t}${cells(cols)}`,bar=t=>`<tr><th class="bar_" colspan="${cols+4}">${t}`;
 const summary=bar(sci?'Total No. of Students':'Student Count')+(sci?['Registered','Appeared','Absent/TC','Passed','Failed']:['Total Registered','Total Appeared','Total Pass','Total Fail','Total AB']).map(t=>line(t)).join('')+bar('Result Summary')+['Pass Percentage →','Class Subject Average →','Class Subject Average Percentage →'].map(t=>line(t)).join('')+["Evaluator's Signature →",'Rechecker / Verifier Signature →','I/C Examination Signature →','Principal Signature →'].map(t=>line(t,1)).join('');
-return`<div class="page fol"><div class="fit">${top}<table><thead>${head}</thead><tbody>${rows}${last?`<tr><td colspan="${cols+4}">${summary}`:''}</tbody></table></div></div>`};
-const html=subjects.map(subject=>{const n=r.students.length,k=n<=18?n:Math.min(n,Math.max(Math.min(n,38),Math.ceil((n+15)/2)));const parts=n<=18?[[r.students,0]]:[[r.students.slice(0,k),0],[r.students.slice(k),k]];return parts.map(([l,i],j)=>page(subject,l,i,j==parts.length-1)).join('')}).join('');
+return`<div class="page fol"><div class="fit">${start?'':top}<table><thead>${head}</thead><tbody>${rows}${last?`<tr><td colspan="${cols+4}">${summary}`:''}</tbody></table></div></div>`};
+const html=subjects.map(subject=>{const n=r.students.length,k=n<=18?n:Math.ceil(n*.58);const parts=n<=18?[[r.students,0]]:[[r.students.slice(0,k),0],[r.students.slice(k),k]];return parts.map(([l,i],j)=>page(subject,l,i,j==parts.length-1)).join('')}).join('');
 view2(html,home);$('report').style.setProperty('--w','194mm');$('page').textContent='@page{size:A4 portrait;margin:7mm}';$('tip').textContent='Print on A4 portrait, scale 100%. Each subject takes at most 2 pages.';
-$('report').querySelectorAll('.fol .fit').forEach(f=>{const z=Math.min(1,1040/f.offsetHeight);if(z<1)f.style.zoom=z})};
+$('report').querySelectorAll('.fol .fit').forEach(f=>{const room=1050,rows=[...f.querySelectorAll('tr.st')];let extra=room-f.offsetHeight;
+if(extra>0&&rows.length){const add=Math.min(30,extra/rows.length),base=rows[0].offsetHeight;rows.forEach(t=>[...t.cells].forEach(c=>c.style.height=(base+add)+'px'));extra=room-f.offsetHeight}
+if(extra>0){const s=[...f.querySelectorAll('tbody tr:not(.st)')];s.forEach(t=>{const c=t.cells[0];if(c)c.style.height=(t.offsetHeight+extra/s.length)+'px'})}
+if(f.offsetHeight>room)f.style.zoom=room/f.offsetHeight})};
 </script></body></html>
